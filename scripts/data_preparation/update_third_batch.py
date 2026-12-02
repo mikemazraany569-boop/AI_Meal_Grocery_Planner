@@ -1,4 +1,4 @@
-
+﻿
 import json
 import shutil
 from pathlib import Path
@@ -8,7 +8,7 @@ from pathlib import Path
 # PATHS
 # --------------------------------------------------
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 RECIPE_FILE = (
     PROJECT_ROOT
@@ -275,3 +275,4 @@ completed = sum(
 print("\nRecipes with instructions:", completed, "/", len(data["recipes"]))
 print("Backup:", BACKUP_FILE)
 print("Recipe file updated successfully.")
+

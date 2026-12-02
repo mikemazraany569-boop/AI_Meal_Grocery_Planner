@@ -3,7 +3,7 @@ from ultralytics import YOLO
 model = YOLO("yolo11n.pt")
 
 results = model.predict(
-    source="D:\pythonproject\AI_Meal_Grocery_Planner\data\images",
+    source="D:/pythonproject/AI_Meal_Grocery_Planner/data/images",
     conf=0.10,
     save=False,
     device="cpu"

@@ -1,4 +1,4 @@
-
+﻿
 import json
 import shutil
 from pathlib import Path
@@ -8,7 +8,7 @@ from pathlib import Path
 # PATHS
 # --------------------------------------------------
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 RECIPE_FILE = (
     PROJECT_ROOT / "data" / "recipes"
@@ -157,7 +157,7 @@ INSTRUCTIONS = {
         "Add the molokhia to the reserved chicken broth.",
         "Simmer gently until the molokhia is cooked.",
         "Chop the garlic, coriander, and shallots.",
-        "Heat vegetable oil in a pan and sauté the shallots until softened.",
+        "Heat vegetable oil in a pan and sautأ© the shallots until softened.",
         "Add the garlic and coriander and cook briefly until fragrant.",
         "Stir this garlic-coriander mixture into the molokhia.",
         "Add lemon juice and vinegar, adjusting according to the recipe's taste.",
@@ -344,3 +344,4 @@ for recipe_id, steps in INSTRUCTIONS.items():
 print("\nRecipes with instructions:", completed, "/", len(data["recipes"]))
 print("Backup:", BACKUP_FILE)
 print("Recipe file updated successfully.")
+
