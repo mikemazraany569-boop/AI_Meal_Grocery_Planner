@@ -1,29 +1,24 @@
 
 from pathlib import Path
 
-from huggingface_hub import hf_hub_download
 from ultralytics import YOLO
 
 
 class IngredientDetector:
-    """Detect fruits and vegetables using a specialized YOLOv8n model."""
+    """Detect common objects and food items using pretrained YOLO26n."""
 
-    MODEL_REPO = "Aniket2003333333/fruit-veg-yolov8n-detector"
-    MODEL_FILENAME = "best.pt"
+    MODEL_FILENAME = "yolo26n.pt"
 
     def __init__(self, model_path=None):
         """
-        Load the fruit and vegetable detector.
+        Load the official pretrained YOLO26n model.
 
         Args:
-            model_path: Optional local path to custom YOLO weights.
+            model_path: Optional local path to YOLO26 weights.
         """
 
         if model_path is None:
-            model_path = hf_hub_download(
-                repo_id=self.MODEL_REPO,
-                filename=self.MODEL_FILENAME,
-            )
+            model_path = self.MODEL_FILENAME
 
         self.model_path = str(model_path)
         self.model = YOLO(self.model_path)
@@ -39,7 +34,7 @@ class IngredientDetector:
             .lower()
         )
 
-    def detect(self, image_path, confidence=0.25):
+    def detect(self, image_path, confidence=0.7):
 
         image_path = Path(image_path)
 
@@ -76,7 +71,7 @@ class IngredientDetector:
 
                 class_id = int(box.cls[0])
 
-                original_label = self.model.names[class_id]
+                original_label = result.names[class_id]
 
                 label = self._normalize_label(
                     original_label

@@ -114,7 +114,7 @@ reports/generated/
 *.sqlite
 *.sqlite3
 *.db
-
+.streamlit/secrets.toml
 # =========================================
 # Backup files
 # =========================================

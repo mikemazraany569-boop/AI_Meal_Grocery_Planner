@@ -10,3 +10,4 @@ pytest
 ultralytics
 pillow
 reportlab
+supabase>=2.0,<3.0
