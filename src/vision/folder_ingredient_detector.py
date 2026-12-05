@@ -126,7 +126,7 @@ class FolderIngredientDetector:
 
         return annotated
 
-    def process(self, uploaded_files, confidence=0.25):
+    def process(self, uploaded_files, confidence=0.7):
 
         if (
             isinstance(confidence, bool)
