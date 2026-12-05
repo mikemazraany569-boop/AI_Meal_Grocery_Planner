@@ -698,55 +698,105 @@ def generate_meal_plan(
 
 
 # ============================================================
-# CUSTOM CSS AND HEADER
+# CUSTOM CSS AND APPLICATION HEADER
 # ============================================================
 
 st.markdown(
     """
     <style>
-        .main-title {
-            font-size: 36px;
-            font-weight: 700;
-            color: #245B45;
-        }
-
-        .subtitle {
-            font-size: 16px;
-            color: #777777;
-        }
-
-        .feature-card {
-            padding: 22px;
-            border-radius: 14px;
-            background-color: #F3F7F2;
-            border: 1px solid #DDE8DC;
-            min-height: 150px;
-        }
-
-        div.stButton > button {
-            border-radius: 9px;
-            font-weight: 600;
-            min-height: 42px;
-        }
+      :root {
+        --sage: #718a70;
+        --sage-dark: #3f6049;
+        --olive: #59634a;
+        --cream: #f7f6ef;
+        --surface: #fffefa;
+        --ink: #29352d;
+        --muted: #788078;
+        --line: #e5e8de;
+      }
+      .stApp { background: var(--cream); color: var(--ink); }
+      [data-testid="stHeader"] { background: rgba(247,246,239,.88); }
+      [data-testid="stSidebar"] {
+        background: #eef1e8;
+        border-right: 1px solid var(--line);
+      }
+      [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+        color: #526052;
+      }
+      .block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 1440px; }
+      h1, h2, h3 { color: var(--ink); letter-spacing: -.025em; }
+      h1 { font-weight: 750; }
+      h2, h3 { font-weight: 680; }
+      .app-eyebrow {
+        color: var(--sage-dark); text-transform: uppercase; letter-spacing: .13em;
+        font-size: .73rem; font-weight: 800; margin-bottom: .35rem;
+      }
+      .app-title { font-size: clamp(2rem, 3vw, 2.8rem); line-height: 1.12;
+        font-weight: 800; color: #344b39; margin: 0; }
+      .app-subtitle { color: var(--muted); font-size: 1rem; margin-top: .65rem; }
+      .hero-panel {
+        background: linear-gradient(125deg, #e9eee2 0%, #f8f5e9 100%);
+        border: 1px solid #dfe6d8; border-radius: 22px; padding: 1.7rem 1.8rem;
+        margin: .7rem 0 1.4rem 0;
+      }
+      .hero-kicker { color: #5a765d; font-size: .78rem; font-weight: 800;
+        text-transform: uppercase; letter-spacing: .12em; }
+      .hero-heading { color: #304936; font-size: clamp(1.65rem, 2.7vw, 2.35rem);
+        font-weight: 800; line-height: 1.12; margin: .45rem 0 .6rem; }
+      .hero-copy { color: #657366; font-size: 1rem; max-width: 720px; }
+      .feature-card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 18px; padding: 1.15rem 1.2rem; min-height: 150px;
+        box-shadow: 0 3px 14px rgba(43,61,43,.035);
+      }
+      .feature-icon { font-size: 1.55rem; margin-bottom: .45rem; }
+      .feature-title { color: #3e5943; font-size: 1.05rem; font-weight: 750; margin-bottom: .3rem; }
+      .feature-copy { color: var(--muted); font-size: .9rem; line-height: 1.5; }
+      .section-label { color: #657a62; text-transform: uppercase; font-size: .75rem;
+        font-weight: 800; letter-spacing: .12em; margin-bottom: .35rem; }
+      div.stButton > button, div.stDownloadButton > button {
+        border-radius: 11px; min-height: 2.75rem; font-weight: 700;
+        border: 1px solid #dce3d7; transition: all .15s ease;
+      }
+      div.stButton > button[kind="primary"], div.stDownloadButton > button[kind="primary"] {
+        background: #526f55; border-color: #526f55; color: white;
+      }
+      div.stButton > button:hover, div.stDownloadButton > button:hover {
+        border-color: #789276; color: #344b39;
+      }
+      [data-testid="stMetric"] {
+        background: var(--surface); border: 1px solid var(--line);
+        padding: 1rem 1.1rem; border-radius: 15px;
+      }
+      [data-testid="stMetricLabel"] { color: #758075; }
+      [data-testid="stMetricValue"] { color: #405d45; font-weight: 750; }
+      [data-testid="stTabs"] button { font-weight: 700; }
+      [data-testid="stExpander"] { border: 1px solid var(--line); border-radius: 13px; }
+      [data-testid="stFileUploader"] section { background: #fbfcf8; border-radius: 14px; }
+      .inventory-item {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 14px; padding: .85rem 1rem; margin-bottom: .55rem;
+      }
+      .inventory-name { color: #3d5942; font-weight: 750; }
+      .inventory-meta { color: #788078; font-size: .86rem; margin-top: .18rem; }
+      .sidebar-brand { color: #3e5943; font-size: 1.15rem; font-weight: 850; }
+      .sidebar-note { color: #788078; font-size: .82rem; line-height: 1.5; }
+      hr { border-color: var(--line) !important; }
+      @media (max-width: 700px) {
+        .block-container { padding-top: 1.1rem; }
+        .hero-panel { padding: 1.2rem; border-radius: 16px; }
+      }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
 st.markdown(
-    '<div class="main-title">'
-    '🍽️ Lebanese Meal & Grocery Planner'
-    '</div>',
+    '<div class="app-eyebrow">Your kitchen, thoughtfully planned</div>'
+    '<div class="app-title">Lebanese Meal &amp; Grocery Planner</div>'
+    '<div class="app-subtitle">Make the most of what you have. Discover Lebanese meals. Waste less.</div>',
     unsafe_allow_html=True,
 )
-
-st.markdown(
-    '<div class="subtitle">'
-    'Plan your meals • Reduce food waste • Discover Lebanese recipes'
-    '</div>',
-    unsafe_allow_html=True,
-)
-
 st.divider()
 
 
@@ -754,27 +804,29 @@ st.divider()
 # SIDEBAR NAVIGATION
 # ============================================================
 
-st.sidebar.title("🍽️ Navigation")
-
-page = st.sidebar.radio(
-    "Choose a section:",
-    [
-        "Home",
-        "My Inventory",
-        "Meal Planner",
-        "Grocery List",
-    ],
+st.sidebar.markdown(
+    '<div class="sidebar-brand">🍃 Kitchen Planner</div>'
+    '<div class="sidebar-note">A smarter way to plan Lebanese meals and manage your kitchen.</div>',
+    unsafe_allow_html=True,
 )
-
 st.sidebar.divider()
 
-st.sidebar.caption(
-    "AI-powered meal planning using authentic Lebanese recipes."
+page = st.sidebar.radio(
+    "WORKSPACE",
+    ["Home", "My Inventory", "Meal Planner", "Grocery List"],
+    label_visibility="visible",
+    key="main_navigation",
 )
 
-st.sidebar.caption(
-    "Languages: English | العربية | Français"
+
+st.sidebar.divider()
+st.sidebar.caption("YOUR PLANNING SPACE")
+st.sidebar.markdown(
+    '<div class="sidebar-note">🥬 Inventory<br>🍲 Lebanese meal planning<br>🛒 Missing grocery items</div>',
+    unsafe_allow_html=True,
 )
+st.sidebar.divider()
+st.sidebar.caption("Languages: English · العربية · Français")
 
 if st.session_state.service_error:
     st.error(
@@ -783,60 +835,300 @@ if st.session_state.service_error:
     )
 
 
+
 # ============================================================
 # HOME PAGE
 # ============================================================
 
 if page == "Home":
 
-    st.subheader("Welcome to your kitchen assistant!")
+    if st.session_state.detection_service is not None:
+        sync_inventory_from_manager()
 
-    st.write(
-        "Generate personalized weekly meal plans using the ingredients "
-        "already available in your kitchen."
+    inventory = st.session_state.inventory
+    today = date.today()
+
+    # --------------------------------------------------------
+    # CALCULATE DASHBOARD METRICS
+    # --------------------------------------------------------
+
+    inventory_count = len(inventory)
+
+    expired_count = 0
+    expiring_count = 0
+
+    for ingredient in inventory:
+
+        if not isinstance(ingredient, dict):
+            continue
+
+        expiry_value = ingredient.get("expiry_date")
+
+        if not expiry_value:
+            continue
+
+        try:
+
+            if isinstance(expiry_value, date):
+                expiry_date = expiry_value
+            else:
+                expiry_date = date.fromisoformat(
+                    str(expiry_value)[:10]
+                )
+
+            days_remaining = (expiry_date - today).days
+
+            if days_remaining < 0:
+                expired_count += 1
+
+            elif days_remaining <= 3:
+                expiring_count += 1
+
+        except (TypeError, ValueError):
+            continue
+
+    meal_plan_exists = bool(
+        st.session_state.meal_plan_result
     )
 
-    col1, col2, col3 = st.columns(3)
+    grocery_result = st.session_state.grocery_result or {}
 
-    with col1:
-        st.markdown(
-            '<div class="feature-card"><h3>🥬 Inventory</h3>'
-            '<p>Manage your available ingredients.</p></div>',
-            unsafe_allow_html=True,
+    grocery_summary = (
+        grocery_result.get("summary", {})
+        if isinstance(grocery_result, dict)
+        else {}
+    )
+
+    shopping_count = grocery_summary.get(
+        "shopping_items",
+        0,
+    )
+
+    review_count = grocery_summary.get(
+        "items_to_review",
+        0,
+    )
+
+    # --------------------------------------------------------
+    # WELCOME PANEL
+    # --------------------------------------------------------
+
+    st.markdown(
+        '<div class="hero-panel">'
+        '<div class="hero-kicker">Welcome to your kitchen assistant</div>'
+        '<div class="hero-heading">Cook well. Plan simply.<br>Waste less.</div>'
+        '<div class="hero-copy">'
+        'Manage your ingredients, discover Lebanese recipes, '
+        'and organize your weekly shopping in one place.'
+        '</div>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+
+    # --------------------------------------------------------
+    # MAIN METRICS
+    # --------------------------------------------------------
+
+    st.markdown(
+        '<div class="section-label">Your kitchen at a glance</div>',
+        unsafe_allow_html=True,
+    )
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric(
+        "Ingredients",
+        inventory_count,
+    )
+
+    col2.metric(
+        "Expiring soon",
+        expiring_count,
+    )
+
+    col3.metric(
+        "Shopping items",
+        shopping_count,
+    )
+
+    col4.metric(
+        "Items to review",
+        review_count,
+    )
+
+    if expired_count:
+        st.error(
+            f"{expired_count} ingredient(s) have passed "
+            "their recorded expiry dates."
         )
 
-    with col2:
-        st.markdown(
-            '<div class="feature-card"><h3>🍲 Meal Planning</h3>'
-            '<p>Discover Lebanese meals for your week.</p></div>',
-            unsafe_allow_html=True,
-        )
-
-    with col3:
-        st.markdown(
-            '<div class="feature-card"><h3>🛒 Grocery List</h3>'
-            '<p>Calculate the ingredients you still need.</p></div>',
-            unsafe_allow_html=True,
+    if expiring_count:
+        st.warning(
+            f"{expiring_count} ingredient(s) expire within "
+            "the next 3 days. Prioritize using them."
         )
 
     st.divider()
 
-    st.subheader("Your kitchen")
+    # --------------------------------------------------------
+    # WORKSPACE CARDS
+    # --------------------------------------------------------
 
-    if st.session_state.detection_service is not None:
+    st.markdown(
+        '<div class="section-label">Your workspace</div>',
+        unsafe_allow_html=True,
+    )
 
-        sync_inventory_from_manager()
+    st.subheader("Everything you need, in one place")
 
-        st.metric(
-            "Inventory entries",
-            len(st.session_state.inventory),
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+
+        st.markdown(
+            '<div class="feature-card">'
+            '<div class="feature-icon">🥬</div>'
+            '<div class="feature-title">My Inventory</div>'
+            '<div class="feature-copy">'
+            'Track your ingredients, quantities, and expiry dates.'
+            '</div></div>',
+            unsafe_allow_html=True,
         )
 
-    else:
-        st.info("Inventory service is not available.")
+        if st.button(
+            "Open Inventory",
+            use_container_width=True,
+        ):
+            st.session_state.main_navigation = "My Inventory"
+            st.rerun()
 
-    st.write(
-        "Open **Meal Planner** to add ingredients and generate your 7-day plan."
+    with col2:
+
+        st.markdown(
+            '<div class="feature-card">'
+            '<div class="feature-icon">🍲</div>'
+            '<div class="feature-title">Meal Planner</div>'
+            '<div class="feature-copy">'
+            'Generate a weekly plan using Lebanese recipes and your inventory.'
+            '</div></div>',
+            unsafe_allow_html=True,
+        )
+
+        if st.button(
+            "Open Meal Planner",
+            use_container_width=True,
+        ):
+            st.session_state.main_navigation = "Meal Planner"
+            st.rerun()
+
+    with col3:
+
+        st.markdown(
+            '<div class="feature-card">'
+            '<div class="feature-icon">🛒</div>'
+            '<div class="feature-title">Grocery List</div>'
+            '<div class="feature-copy">'
+            'Review missing ingredients and quantities for your meals.'
+            '</div></div>',
+            unsafe_allow_html=True,
+        )
+
+        if st.button(
+            "Open Grocery List",
+            use_container_width=True,
+        ):
+            st.session_state.main_navigation = "Grocery List"
+            st.rerun()
+
+    st.divider()
+
+    # --------------------------------------------------------
+    # PLANNING STATUS
+    # --------------------------------------------------------
+
+    st.markdown(
+        '<div class="section-label">Your planning progress</div>',
+        unsafe_allow_html=True,
+    )
+
+    st.subheader("Kitchen status")
+
+    status_col1, status_col2 = st.columns(2)
+
+    with status_col1:
+
+        if inventory_count:
+
+            st.success(
+                f"Inventory ready: {inventory_count} ingredient entries."
+            )
+
+        else:
+
+            st.info(
+                "Your inventory is empty. Add ingredients to get started."
+            )
+
+        if expired_count:
+
+            st.error(
+                f"{expired_count} expired ingredient(s) need attention."
+            )
+
+        elif expiring_count:
+
+            st.warning(
+                f"{expiring_count} ingredient(s) are approaching expiry."
+            )
+
+        else:
+
+            st.caption(
+                "No recorded expiry alerts at the moment."
+            )
+
+    with status_col2:
+
+        if meal_plan_exists:
+
+            st.success(
+                "Your weekly meal plan has been generated."
+            )
+
+            planned_meals = (
+                st.session_state.meal_plan_result
+                .get("summary", {})
+                .get("planned_meals", 0)
+            )
+
+            st.metric(
+                "Planned meals",
+                planned_meals,
+            )
+
+        else:
+
+            st.info(
+                "No meal plan has been generated yet."
+            )
+
+        if grocery_result:
+
+            st.success(
+                f"Your grocery list is ready: {shopping_count} shopping item(s)."
+            )
+
+        else:
+
+            st.caption(
+                "Your grocery list will appear after generating a meal plan."
+            )
+
+    st.divider()
+
+    st.caption(
+        "Lebanese Meal & Grocery Planner · "
+        "Manage ingredients, plan meals, and reduce food waste."
     )
 
 
@@ -846,7 +1138,16 @@ if page == "Home":
 
 elif page == "My Inventory":
 
-    st.header("🥬 My Kitchen Inventory")
+    st.markdown(
+        '<div class="section-label">Your kitchen</div>',
+        unsafe_allow_html=True,
+    )
+
+    st.header("🥬 My Inventory")
+
+    st.write(
+        "Keep track of your ingredients, quantities, and expiry dates."
+    )
 
     if st.session_state.detection_service is not None:
         sync_inventory_from_manager()
@@ -857,13 +1158,127 @@ elif page == "My Inventory":
 
         st.info(
             "Your inventory is currently empty. "
-            "Go to Meal Planner to add ingredients."
+            "Open Meal Planner to upload ingredient photos "
+            "or enter ingredients manually."
         )
+
+        if st.button(
+            "Go to Meal Planner",
+            type="primary",
+            use_container_width=True,
+        ):
+            st.session_state.main_navigation = "Meal Planner"
+            st.rerun()
 
     else:
 
-        st.success(
-            f"{len(inventory)} ingredient records saved."
+        today = date.today()
+        expired_count = 0
+        expiring_count = 0
+        no_expiry_count = 0
+
+        # ----------------------------------------------------
+        # CLASSIFY EXPIRY DATES
+        # ----------------------------------------------------
+
+        for ingredient in inventory:
+
+            if not isinstance(ingredient, dict):
+                no_expiry_count += 1
+                continue
+
+            expiry_value = ingredient.get("expiry_date")
+
+            if not expiry_value:
+                no_expiry_count += 1
+                continue
+
+            try:
+
+                if isinstance(expiry_value, date):
+                    expiry_date = expiry_value
+                else:
+                    expiry_date = date.fromisoformat(
+                        str(expiry_value)[:10]
+                    )
+
+                days_remaining = (expiry_date - today).days
+
+                if days_remaining < 0:
+                    expired_count += 1
+
+                elif days_remaining <= 3:
+                    expiring_count += 1
+
+            except (TypeError, ValueError):
+                no_expiry_count += 1
+
+        # ----------------------------------------------------
+        # INVENTORY SUMMARY
+        # ----------------------------------------------------
+
+        st.subheader("Kitchen overview")
+
+        col1, col2, col3, col4 = st.columns(4)
+
+        col1.metric(
+            "Total ingredients",
+            len(inventory),
+        )
+
+        col2.metric(
+            "Expiring soon",
+            expiring_count,
+        )
+
+        col3.metric(
+            "Expired",
+            expired_count,
+        )
+
+        col4.metric(
+            "No expiry date",
+            no_expiry_count,
+        )
+
+        st.divider()
+
+        # ----------------------------------------------------
+        # EXPIRY ALERTS
+        # ----------------------------------------------------
+
+        if expired_count:
+
+            st.error(
+                f"{expired_count} ingredient(s) have passed "
+                "their recorded expiry dates."
+            )
+
+        if expiring_count:
+
+            st.warning(
+                f"{expiring_count} ingredient(s) expire within "
+                "the next 3 days. Consider prioritizing them "
+                "when generating your meal plan."
+            )
+
+        if not expired_count and not expiring_count:
+
+            st.success(
+                "No ingredients are currently marked as expired "
+                "or expiring within the next 3 days."
+            )
+
+        st.divider()
+
+        # ----------------------------------------------------
+        # INVENTORY RECORDS
+        # ----------------------------------------------------
+
+        st.subheader("Saved ingredients")
+
+        st.caption(
+            f"Input method: {st.session_state.input_method or 'Not specified'}"
         )
 
         for index, ingredient in enumerate(inventory, start=1):
@@ -875,38 +1290,123 @@ elif page == "My Inventory":
                     "Unknown ingredient",
                 )
 
-                quantity = ingredient.get("quantity", "")
-                unit = ingredient.get("unit", "")
-
-                expiry = (
-                    ingredient.get("expiry_date")
-                    or "Not specified"
+                quantity = ingredient.get(
+                    "quantity",
+                    "",
                 )
 
-                st.write(
-                    f"**{index}. {name}** — "
-                    f"{quantity} {unit} | Expiry: {expiry}"
+                unit = ingredient.get(
+                    "unit",
+                    "",
                 )
+
+                expiry_value = ingredient.get("expiry_date")
+
+                expiry_label = "No expiry date"
+                expiry_status = "⚪"
+
+                if expiry_value:
+
+                    try:
+
+                        if isinstance(expiry_value, date):
+                            expiry_date = expiry_value
+                        else:
+                            expiry_date = date.fromisoformat(
+                                str(expiry_value)[:10]
+                            )
+
+                        days_remaining = (
+                            expiry_date - today
+                        ).days
+
+                        expiry_label = expiry_date.isoformat()
+
+                        if days_remaining < 0:
+
+                            expiry_status = "🔴"
+                            expiry_label += " · Expired"
+
+                        elif days_remaining == 0:
+
+                            expiry_status = "🟠"
+                            expiry_label += " · Expires today"
+
+                        elif days_remaining <= 3:
+
+                            expiry_status = "🟠"
+                            expiry_label += (
+                                f" · {days_remaining} day(s) remaining"
+                            )
+
+                        else:
+
+                            expiry_status = "🟢"
+                            expiry_label += (
+                                f" · {days_remaining} days remaining"
+                            )
+
+                    except (TypeError, ValueError):
+
+                        expiry_label = "Invalid expiry date"
+
+                with st.container(border=True):
+
+                    left, right = st.columns([3, 1])
+
+                    with left:
+
+                        st.markdown(
+                            f"**{index}. {escape(str(name))}**"
+                        )
+
+                        st.caption(
+                            f"Quantity: {escape(str(quantity))} "
+                            f"{escape(str(unit))}"
+                        )
+
+                    with right:
+
+                        st.write(
+                            f"{expiry_status} {expiry_label}"
+                        )
 
             else:
-                st.write(f"{index}. {ingredient}")
 
-        st.caption(
-            f"Input method: "
-            f"{st.session_state.input_method or 'Not specified'}"
-        )
+                with st.container(border=True):
 
-        if st.button(
-            "Clear my inventory",
-            type="secondary",
-        ):
-            reset_inventory()
+                    st.markdown(
+                        f"**{index}. {escape(str(ingredient))}**"
+                    )
 
-            st.success(
-                "Inventory and generated results cleared."
+                    st.caption("Quantity and expiry date unavailable")
+
+        # ----------------------------------------------------
+        # CLEAR INVENTORY
+        # ----------------------------------------------------
+
+        st.divider()
+
+        with st.expander("Inventory management"):
+
+            st.warning(
+                "Clearing your inventory also clears your generated "
+                "meal plan and grocery list."
             )
 
-            st.rerun()
+            if st.button(
+                "🗑️ Clear my inventory",
+                type="secondary",
+                use_container_width=True,
+            ):
+
+                reset_inventory()
+
+                st.success(
+                    "Inventory and generated results cleared."
+                )
+
+                st.rerun()
 
 
 # ============================================================
@@ -1347,14 +1847,6 @@ elif page == "Meal Planner":
                 ):
                     st.write(image_result)
 
-        st.caption(
-            "Detection note: this application uses a specialized "
-            "35-class fruit and vegetable YOLOv8n model. "
-            "It can still miss ingredients or produce false predictions, "
-            "especially with unfamiliar foods, poor lighting, or unusual "
-            "camera angles. Predictions below 40% confidence are "
-            "unchecked by default. Always verify ingredients before saving."
-        )
 
     # --------------------------------------------------------
     # MANUAL TEXT INPUT
@@ -1536,6 +2028,7 @@ elif page == "Meal Planner":
             "or enter your ingredients manually."
         )
 
+    
     # --------------------------------------------------------
     # DISPLAY EXISTING MEAL PLAN
     # --------------------------------------------------------
@@ -1548,49 +2041,151 @@ elif page == "Meal Planner":
 
         st.subheader("Your 7-Day Lebanese Meal Plan")
 
-        for day_plan in result.get("weekly_plan", []):
+        st.caption(
+            "Explore your planned meals, ingredients, and preparation details."
+        )
+
+        weekly_plan = result.get("weekly_plan", [])
+
+        for day_plan in weekly_plan:
+
+            day_number = day_plan.get("day", "?")
+            meals = day_plan.get("meals", [])
 
             with st.expander(
-                f"Day {day_plan.get('day', '?')}",
+                f"📅 Day {day_number} · {len(meals)} planned meal(s)",
                 expanded=True,
             ):
 
-                if not day_plan.get("meals"):
+                if not meals:
 
                     st.info(
                         "No recipe was available for this day."
                     )
 
-                for meal in day_plan.get("meals", []):
+                for meal in meals:
+
+                    recipe_name = meal.get(
+                        "recipe_name",
+                        "Unnamed recipe",
+                    )
+
+                    meal_number = meal.get(
+                        "meal_number",
+                        "",
+                    )
 
                     st.markdown(
-                        f"**Meal {meal.get('meal_number', '')}: "
-                        f"{meal.get('recipe_name', 'Unnamed recipe')}**"
+                        f"### 🍲 {recipe_name}"
                     )
+
+                    if meal_number:
+                        st.caption(f"Meal {meal_number}")
 
                     coverage = meal.get(
                         "ingredient_coverage",
                         0,
                     )
 
-                    st.caption(
-                        "Ingredient coverage: "
-                        f"{coverage:.0%}"
-                        if isinstance(coverage, (int, float))
-                        else "Ingredient coverage unavailable"
-                    )
+                    if isinstance(coverage, (int, float)):
+
+                        coverage = max(
+                            0,
+                            min(1, coverage),
+                        )
+
+                        st.progress(
+                            coverage,
+                            text=f"Ingredient coverage: {coverage:.0%}",
+                        )
 
                     recipe = meal.get("recipe", {})
 
-                    if isinstance(recipe, dict):
+                    if not isinstance(recipe, dict):
+                        recipe = {}
 
-                        description = (
-                            recipe.get("description")
-                            or recipe.get("description_en")
-                        )
+                    description = (
+                        recipe.get("description")
+                        or recipe.get("description_en")
+                    )
 
-                        if description:
-                            st.write(description)
+                    if description:
+                        st.write(description)
+
+                    ingredients = recipe.get(
+                        "ingredients",
+                        recipe.get("ingredients_detailed", []),
+                    )
+
+                    if ingredients:
+
+                        with st.expander("🥬 Ingredients"):
+
+                            if isinstance(ingredients, list):
+
+                                for ingredient in ingredients:
+
+                                    if isinstance(ingredient, dict):
+
+                                        name = (
+                                            ingredient.get("canonical_name")
+                                            or ingredient.get("ingredient")
+                                            or ingredient.get("name")
+                                            or ingredient.get("ingredient_name")
+                                            or "Ingredient"
+                                        )
+
+                                        quantity = ingredient.get(
+                                            "quantity",
+                                            ingredient.get("amount"),
+                                        )
+
+                                        unit = ingredient.get("unit", "")
+
+                                        if quantity is not None:
+                                            st.write(
+                                                f"- {name}: {quantity} {unit}"
+                                            )
+                                        else:
+                                            st.write(f"- {name}")
+
+                                    else:
+                                        st.write(f"- {ingredient}")
+
+                            else:
+                                st.write(ingredients)
+
+                    instructions = (
+                        recipe.get("instructions")
+                        or recipe.get("preparation")
+                        or recipe.get("steps")
+                    )
+
+                    if instructions:
+
+                        with st.expander("👩‍🍳 Preparation"):
+
+                            if isinstance(instructions, list):
+
+                                for index, instruction in enumerate(
+                                    instructions,
+                                    start=1,
+                                ):
+                                    if isinstance(instruction, dict):
+                                        instruction = (
+                                            instruction.get("instruction")
+                                            or instruction.get("step")
+                                            or instruction
+                                        )
+
+                                    st.write(
+                                        f"**Step {index}.** {instruction}"
+                                    )
+
+                            else:
+                                st.write(instructions)
+
+                    st.divider()
 
         # MEAL PLAN SUMMARY
 
@@ -1659,40 +2254,114 @@ elif page == "Meal Planner":
             )
 
 
+        # MEAL PLAN SUMMARY
+
+        summary = result.get("summary", {})
+
+        st.subheader("Meal Plan Summary")
+
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric(
+            "Planned meals",
+            summary.get("planned_meals", 0),
+        )
+
+        col2.metric(
+            "Expiring ingredients",
+            summary.get("expiring_ingredients", 0),
+        )
+
+        col3.metric(
+            "Missing grocery items",
+            summary.get("shopping_items", 0),
+        )
+
+        for warning in result.get("warnings", []):
+            st.warning(warning)
+
+        st.info(
+            "Your grocery list has been generated automatically. "
+            "Open Grocery List to view it."
+        )
+
+        # ----------------------------------------------------
+        # DOWNLOAD MEAL PLAN AS PDF
+        # ----------------------------------------------------
+
+        st.divider()
+
+        st.subheader("📄 Download Your Meal Plan")
+
+        try:
+
+            pdf_data = build_meal_plan_pdf(
+                result=result,
+                grocery_result=st.session_state.grocery_result,
+            )
+
+            st.download_button(
+                label="⬇️ Download Meal Plan as PDF",
+                data=pdf_data,
+                file_name="lebanese_weekly_meal_plan.pdf",
+                mime="application/pdf",
+                type="primary",
+                use_container_width=True,
+                key="download_meal_plan_pdf",
+            )
+
+        except Exception as error:
+
+            logger.exception(
+                "PDF generation failed."
+            )
+
+            st.error(
+                f"Could not generate the PDF: {error}"
+            )
+
+
+
 # ============================================================
 # GROCERY LIST PAGE
 # ============================================================
 
 elif page == "Grocery List":
 
+    st.markdown(
+        '<div class="section-label">Shopping assistant</div>',
+        unsafe_allow_html=True,
+    )
+
     st.header("🛒 My Grocery List")
+
+    st.write(
+        "Everything you need to complete your Lebanese weekly meal plan."
+    )
 
     grocery_result = st.session_state.grocery_result
 
     if not grocery_result:
 
         st.info(
-            "Generate your 7-day Lebanese meal plan first. "
-            "The missing ingredients will appear here automatically."
+            "Your grocery list is not ready yet. "
+            "Generate your 7-day Lebanese meal plan first."
         )
+
+        if st.button(
+            "Go to Meal Planner",
+            type="primary",
+            use_container_width=True,
+        ):
+            st.session_state.main_navigation = "Meal Planner"
+            st.rerun()
 
     else:
 
         summary = grocery_result.get("summary", {})
 
-        col1, col2 = st.columns(2)
-
-        col1.metric(
-            "Shopping items",
-            summary.get("shopping_items", 0),
-        )
-
-        col2.metric(
-            "Items to review",
-            summary.get("items_to_review", 0),
-        )
-
-        st.subheader("Ingredients to buy")
+        shopping_count = summary.get("shopping_items", 0)
+        review_count = summary.get("items_to_review", 0)
 
         grocery_items = {
             key: value
@@ -1700,22 +2369,109 @@ elif page == "Grocery List":
             if key != "summary"
         }
 
+        st.markdown(
+            '<div class="hero-panel">'
+            '<div class="hero-kicker">Your shopping overview</div>'
+            '<div class="hero-heading">Shop only for what you need.</div>'
+            '<div class="hero-copy">'
+            'Your shopping list is based on the ingredients required '
+            'by your generated meal plan and the quantities available '
+            'in your inventory.'
+            '</div></div>',
+            unsafe_allow_html=True,
+        )
+
+        # ----------------------------------------------------
+        # SHOPPING SUMMARY
+        # ----------------------------------------------------
+
+        col1, col2 = st.columns(2)
+
+        col1.metric(
+            "Shopping items",
+            shopping_count,
+            help="Missing ingredients identified by the grocery generator.",
+        )
+
+        col2.metric(
+            "Items to review",
+            review_count,
+            help="Ingredient matches or quantities that need checking.",
+        )
+
+        st.divider()
+
+        # ----------------------------------------------------
+        # REVIEW WARNING
+        # ----------------------------------------------------
+
+        if review_count:
+
+            st.warning(
+                f"{review_count} item(s) need your attention. "
+                "Review their details before shopping."
+            )
+
+        # ----------------------------------------------------
+        # GROCERY ITEMS
+        # ----------------------------------------------------
+
+        st.subheader("Your shopping list")
+
         if grocery_items:
 
             render_grocery_value(grocery_items)
 
-        else:
+        elif shopping_count == 0:
 
             st.success(
-                "No missing ingredients were returned."
+                "Excellent! Your inventory covers all the ingredients "
+                "required by your planned meals."
             )
 
-        if summary.get("items_to_review", 0):
+        else:
 
-            st.warning(
-                "Some grocery quantities or ingredient matches need review. "
-                "Check the details above."
+            st.info(
+                "The grocery generator reported missing items, "
+                "but no individual items were returned."
             )
 
-        with st.expander("Grocery calculation details"):
+        # ----------------------------------------------------
+        # ORIGINAL CALCULATION DETAILS
+        # ----------------------------------------------------
+
+        st.divider()
+
+        with st.expander("View grocery calculation details"):
+
+            st.caption(
+                "Original results returned by the grocery generator."
+            )
+
             st.json(grocery_result)
+
+        # ----------------------------------------------------
+        # PLANNING STATUS
+        # ----------------------------------------------------
+
+        st.divider()
+
+        st.subheader("Meal planning status")
+
+        if st.session_state.meal_plan_result:
+
+            st.success(
+                "Your weekly Lebanese meal plan is available."
+            )
+
+            st.caption(
+                "If you change your inventory or generate a new meal plan, "
+                "the grocery list will be updated automatically."
+            )
+
+        else:
+
+            st.info(
+                "Generate a new meal plan to calculate your missing "
+                "ingredients again."
+            )
