@@ -26,105 +26,71 @@ class FolderIngredientDetector:
         )
 
     @staticmethod
-    def _annotate_image(image, detections):
-        """Draw bounding boxes, ingredient labels and confidence scores."""
+    
+    def _annotate_image(self, image, detections):
+        draw = ImageDraw.Draw(image)
 
-        annotated = image.convert("RGB").copy()
-        draw = ImageDraw.Draw(annotated)
-        font = ImageFont.load_default()
-
-        image_width, image_height = annotated.size
-
-        box_width = max(
-            2,
-            round(min(image_width, image_height) * 0.004),
-        )
+        try:
+            font = ImageFont.truetype("arial.ttf", 16)
+        except OSError:
+            font = ImageFont.load_default()
 
         for detection in detections:
-
-            label = str(detection["label"])
-            confidence = float(detection["confidence"])
+            label = detection.get("label", "Unknown")
+            confidence = float(detection.get("confidence", 0))
 
             x1, y1, x2, y2 = detection["box"]
 
-            # Keep coordinates inside the image.
-            x1 = max(0, min(image_width - 1, int(round(x1))))
-            y1 = max(0, min(image_height - 1, int(round(y1))))
-            x2 = max(0, min(image_width - 1, int(round(x2))))
-            y2 = max(0, min(image_height - 1, int(round(y2))))
+            x1 = max(0, min(int(x1), image.width - 1))
+            y1 = max(0, min(int(y1), image.height - 1))
+            x2 = max(0, min(int(x2), image.width - 1))
+            y2 = max(0, min(int(y2), image.height - 1))
 
-            if x2 <= x1 or y2 <= y1:
-                continue
-
-            # Confidence-based colors.
             if confidence >= 0.75:
-                color = (0, 180, 0)
+                color = "green"
             elif confidence >= 0.50:
-                color = (255, 165, 0)
+                color = "orange"
             else:
-                color = (220, 50, 50)
+                color = "red"
 
-            # Draw bounding box.
+            # Draw bounding box
             draw.rectangle(
-                (x1, y1, x2, y2),
-                outline=color,
-                width=box_width,
-            )
+            (x1, y1, x2, y2),
+            outline=color,
+            width=3,
+        )
 
-            # Create confidence label.
+            # Confidence label displayed inside the image
             text = f"{label} {confidence * 100:.1f}%"
 
-            text_bbox = draw.textbbox(
-                (0, 0),
-                text,
-                font=font,
-            )
-
+            text_bbox = draw.textbbox((0, 0), text, font=font)
             text_width = text_bbox[2] - text_bbox[0]
             text_height = text_bbox[3] - text_bbox[1]
 
-            padding = 4
-            label_width = text_width + padding * 2
-            label_height = text_height + padding * 2
+            label_x = x1
+            label_y = max(0, y1 - text_height - 8)
 
-            # Position label above the box when possible.
-            label_y = y1 - label_height
-
-            if label_y < 0:
-                label_y = min(
-                    y1,
-                    image_height - label_height,
-                )
-
-            # Keep label inside the right edge.
-            label_x = min(
-                x1,
-                max(0, image_width - label_width),
-            )
-
-            # Draw colored label background.
+        # Background behind the label
             draw.rectangle(
-                (
-                    label_x,
-                    label_y,
-                    label_x + label_width,
-                    label_y + label_height,
-                ),
-                fill=color,
-            )
+            (
+                label_x,
+                label_y,
+                min(image.width - 1, label_x + text_width + 8),
+                min(image.height - 1, label_y + text_height + 8),
+            ),
+            fill=color,
+        )
 
-            # Draw ingredient name and confidence percentage.
+        # Draw label text
             draw.text(
-                (
-                    label_x + padding,
-                    label_y + padding,
-                ),
-                text,
-                fill=(255, 255, 255),
-                font=font,
-            )
+            (label_x + 4, label_y + 3),
+            text,
+            fill="white",
+            font=font,
+        )
 
-        return annotated
+        return image
+
 
     def process(self, uploaded_files, confidence=0.7):
 

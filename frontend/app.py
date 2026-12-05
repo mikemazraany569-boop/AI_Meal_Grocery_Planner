@@ -1542,6 +1542,97 @@ elif page == "Meal Planner":
                 "Recognized ingredients",
                 len(detection_result.get("recognized", [])),
             )
+            
+            # ------------------------------------------------
+            # ANNOTATED IMAGES WITH CONFIDENCE SCORES
+            # ------------------------------------------------
+
+            st.divider()
+            st.subheader("📸 Detection results with bounding boxes")
+
+            per_image = detection_result.get("per_image", [])
+
+            if per_image:
+
+                image_columns = st.columns(
+                    min(2, len(per_image))
+                )
+
+                for index, image_result in enumerate(per_image):
+
+                    with image_columns[index % len(image_columns)]:
+
+                        filename = image_result.get(
+                            "filename",
+                            f"Image {index + 1}",
+                        )
+
+                        annotated_image = image_result.get(
+                            "annotated_image"
+                        )
+
+                        st.markdown(f"**{escape(str(filename))}**")
+
+                        if annotated_image is not None:
+
+                            st.image(
+                                annotated_image,
+                                caption="Detected objects and confidence scores",
+                                use_container_width=True,
+                            )
+
+                        else:
+
+                            st.warning(
+                                "Annotated image is unavailable."
+                            )
+
+                        detections = image_result.get(
+                            "detections",
+                            [],
+                        )
+
+                        if detections:
+
+                            with st.expander(
+                                f"Detection details ({len(detections)})"
+                            ):
+
+                                for detection in detections:
+
+                                    label = detection.get(
+                                        "label",
+                                        "Unknown",
+                                    )
+
+                                    score = float(
+                                        detection.get(
+                                            "confidence",
+                                            0,
+                                        )
+                                    )
+
+                                    st.write(
+                                        f"**{label}** — "
+                                        f"{score * 100:.1f}%"
+                                    )
+
+                                    st.progress(
+                                        max(0.0, min(1.0, score))
+                                    )
+
+                        else:
+
+                            st.caption(
+                                "No objects detected in this image."
+                            )
+
+            else:
+
+                st.info(
+                    "No per-image detection results are available."
+                )
+
 
             skipped_files = detection_result.get(
                 "skipped_files",
