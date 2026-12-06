@@ -74,6 +74,8 @@ def initialize_state():
         "grocery_result": None,
         "service_error": None,
         "index_load_info": None,
+        "food_preferences_confirmed": False,
+        "food_preferences_profile": {},
     }
 
     for key, value in defaults.items():
@@ -812,6 +814,31 @@ def generate_meal_plan(
     if st.session_state.weekly_meal_planner is None:
         raise RuntimeError(
             "The weekly meal planner is not initialized."
+        )
+
+    preferences = st.session_state.food_preferences_profile or {}
+    allergy_status = preferences.get(
+        "allergy_status",
+        "No known allergies or intolerances",
+    )
+    has_food_restrictions = any(
+        [
+            allergy_status != "No known allergies or intolerances",
+            bool(preferences.get("allergens")),
+            bool(preferences.get("other_allergies")),
+            bool(preferences.get("dietary_preferences")),
+            bool(preferences.get("other_foods_to_avoid")),
+        ]
+    )
+
+    if has_food_restrictions:
+        raise ValueError(
+            "Your food allergies and dietary restrictions have been saved, "
+            "but ingredient-level recipe filtering has not yet been connected "
+            "to the weekly planner. To avoid suggesting a recipe that may "
+            "contain a restricted ingredient, meal-plan generation is paused "
+            "until that backend filter is implemented. Please do not rely on "
+            "this app alone to assess allergy or cross-contact safety."
         )
 
     sync_inventory_from_manager()
@@ -1555,21 +1582,215 @@ elif page == "Meal Planner":
     st.header("🍲 Generate Your Weekly Meal Plan")
 
     st.write(
-        "Provide your available ingredients using photos or manual entry."
+        "First review your food allergies and dietary preferences. "
+        "Then choose whether to type your ingredients or upload photos."
     )
 
-    photo_tab, text_tab = st.tabs(
-        [
-            "📸 Upload Photos",
-            "✍️ Write Ingredients",
-        ]
+    # --------------------------------------------------------
+    # STEP 1: FOOD ALLERGIES AND DIETARY PREFERENCES
+    # --------------------------------------------------------
+
+    if st.session_state.food_preferences_confirmed:
+        saved_preferences = st.session_state.food_preferences_profile
+        saved_allergies = saved_preferences.get("allergens", [])
+        saved_dietary_preferences = saved_preferences.get(
+            "dietary_preferences", []
+        )
+
+        st.success("Your food preferences have been recorded.")
+
+        if saved_allergies or saved_preferences.get("other_allergies"):
+            st.write(
+                "**Allergies / intolerances:** "
+                + ", ".join(saved_allergies + ([saved_preferences["other_allergies"]] if saved_preferences.get("other_allergies") else []))
+            )
+        else:
+            st.write(
+                "**Allergies / intolerances:** "
+                + saved_preferences.get("allergy_status", "Not specified")
+            )
+
+        if saved_dietary_preferences:
+            st.write(
+                "**Dietary preferences:** "
+                + ", ".join(saved_dietary_preferences)
+            )
+
+        if saved_preferences.get("other_foods_to_avoid"):
+            st.write(
+                "**Other foods to avoid:** "
+                + saved_preferences["other_foods_to_avoid"]
+            )
+
+        has_saved_restrictions = any(
+            [
+                saved_preferences.get("allergy_status")
+                != "No known allergies or intolerances",
+                bool(saved_allergies),
+                bool(saved_preferences.get("other_allergies")),
+                bool(saved_dietary_preferences),
+                bool(saved_preferences.get("other_foods_to_avoid")),
+            ]
+        )
+        if has_saved_restrictions:
+            st.warning(
+                "Your restrictions are recorded, and you can still add "
+                "ingredients using either input method. However, this "
+                "version does not yet filter retrieved recipes by these "
+                "restrictions, so meal-plan generation is paused until the "
+                "planner's ingredient-level safety filter is implemented."
+            )
+
+        if saved_preferences.get("allergy_status") == "I'm not sure":
+            st.warning(
+                "You selected that you are unsure about possible allergies. "
+                "Check ingredients carefully and seek qualified medical "
+                "advice for allergy concerns."
+            )
+
+        if st.button(
+            "Edit food preferences",
+            key="edit_food_preferences",
+        ):
+            st.session_state.food_preferences_confirmed = False
+            st.rerun()
+
+    else:
+        with st.container(border=True):
+            st.subheader("Step 1 · Food safety and preferences")
+            st.write(
+                "Do you have any food allergies, intolerances, or ingredients "
+                "you need to avoid?"
+            )
+
+            allergy_status = st.radio(
+                "Choose the statement that best describes you:",
+                [
+                    "No known allergies or intolerances",
+                    "Yes, I have allergies or intolerances",
+                    "I'm not sure",
+                ],
+                key="food_allergy_status_input",
+            )
+
+            selected_allergens = []
+            other_allergies = ""
+
+            if allergy_status == "Yes, I have allergies or intolerances":
+                selected_allergens = st.multiselect(
+                    "Select all that apply:",
+                    [
+                        "Peanuts",
+                        "Tree nuts (almonds, walnuts, cashews, etc.)",
+                        "Milk / dairy",
+                        "Eggs",
+                        "Wheat / gluten",
+                        "Soy",
+                        "Sesame",
+                        "Fish",
+                        "Crustacean shellfish (shrimp, crab, etc.)",
+                        "Molluscs (mussels, oysters, etc.)",
+                        "Mustard",
+                        "Celery",
+                        "Lupin",
+                        "Other / not listed",
+                    ],
+                    key="food_allergens_input",
+                )
+                other_allergies = st.text_input(
+                    "Other allergy or intolerance (optional)",
+                    placeholder="For example: chickpeas, garlic, lactose...",
+                    key="other_food_allergies_input",
+                ).strip()
+
+            dietary_preferences = st.multiselect(
+                "Any dietary preferences or other restrictions?",
+                [
+                    "Vegetarian",
+                    "Vegan",
+                    "Pescatarian",
+                    "Gluten-free",
+                    "Dairy-free",
+                    "Lactose-free",
+                    "Avoid pork",
+                    "Avoid alcohol",
+                    "Halal-friendly (verify meat sourcing)",
+                ],
+                key="dietary_preferences_input",
+                help=(
+                    "Selecting a preference records it. Halal-friendly does "
+                    "not certify ingredients, meat sourcing, or preparation."
+                ),
+            )
+
+            other_foods_to_avoid = st.text_area(
+                "Anything else the meal planner should avoid? (optional)",
+                placeholder="Enter ingredients or foods separated by commas...",
+                key="other_foods_to_avoid_input",
+                height=80,
+            ).strip()
+
+            st.caption(
+                "This information is used as a planning preference. It is not "
+                "a medical assessment or a guarantee against allergens or "
+                "cross-contact. Always verify product labels and preparation."
+            )
+
+            if st.button(
+                "Confirm preferences and continue",
+                type="primary",
+                use_container_width=True,
+                key="confirm_food_preferences",
+            ):
+                if (
+                    allergy_status == "Yes, I have allergies or intolerances"
+                    and not selected_allergens
+                    and not other_allergies
+                ):
+                    st.warning(
+                        "Please select at least one allergy or intolerance, "
+                        "or describe it in the text field."
+                    )
+                else:
+                    new_profile = {
+                        "allergy_status": allergy_status,
+                        "allergens": selected_allergens,
+                        "other_allergies": other_allergies,
+                        "dietary_preferences": dietary_preferences,
+                        "other_foods_to_avoid": other_foods_to_avoid,
+                    }
+
+                    if new_profile != st.session_state.food_preferences_profile:
+                        st.session_state.meal_plan_result = None
+                        st.session_state.grocery_result = None
+
+                    st.session_state.food_preferences_profile = new_profile
+                    st.session_state.food_preferences_confirmed = True
+                    st.rerun()
+
+    if not st.session_state.food_preferences_confirmed:
+        st.info(
+            "Complete Step 1 before adding ingredients. Your next step will "
+            "be choosing photo upload or manual entry."
+        )
+        st.stop()
+
+    # --------------------------------------------------------
+    # STEP 2: CHOOSE HOW TO PROVIDE INGREDIENTS
+    # --------------------------------------------------------
+
+    input_method_choice = st.radio(
+        "Step 2 · How would you like to add your ingredients?",
+        ["📸 Upload Photos", "✍️ Type Ingredients"],
+        horizontal=True,
+        key="ingredient_input_choice",
     )
 
     # --------------------------------------------------------
     # PHOTO INPUT
     # --------------------------------------------------------
 
-    with photo_tab:
+    if input_method_choice == "📸 Upload Photos":
 
         st.subheader("Upload refrigerator or pantry photos")
 
@@ -2079,7 +2300,7 @@ elif page == "Meal Planner":
     # MANUAL TEXT INPUT
     # --------------------------------------------------------
 
-    with text_tab:
+    else:
 
         st.subheader("Enter your kitchen ingredients")
 
@@ -2305,8 +2526,8 @@ elif page == "Meal Planner":
     else:
 
         st.info(
-            "First upload and confirm detections, "
-            "or enter your ingredients manually."
+            "Use the selected input method above to add and confirm "
+            "your ingredients before generating a meal plan."
         )
 
     
