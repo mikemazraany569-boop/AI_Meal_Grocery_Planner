@@ -817,29 +817,6 @@ def generate_meal_plan(
         )
 
     preferences = st.session_state.food_preferences_profile or {}
-    allergy_status = preferences.get(
-        "allergy_status",
-        "No known allergies or intolerances",
-    )
-    has_food_restrictions = any(
-        [
-            allergy_status != "No known allergies or intolerances",
-            bool(preferences.get("allergens")),
-            bool(preferences.get("other_allergies")),
-            bool(preferences.get("dietary_preferences")),
-            bool(preferences.get("other_foods_to_avoid")),
-        ]
-    )
-
-    if has_food_restrictions:
-        raise ValueError(
-            "Your food allergies and dietary restrictions have been saved, "
-            "but ingredient-level recipe filtering has not yet been connected "
-            "to the weekly planner. To avoid suggesting a recipe that may "
-            "contain a restricted ingredient, meal-plan generation is paused "
-            "until that backend filter is implemented. Please do not rely on "
-            "this app alone to assess allergy or cross-contact safety."
-        )
 
     sync_inventory_from_manager()
 
@@ -853,6 +830,7 @@ def generate_meal_plan(
         meals_per_day=meals_per_day,
         expiry_window_days=expiry_window_days,
         top_k=max(days * meals_per_day * 3, 50),
+        food_preferences=preferences,
     )
 
     st.session_state.meal_plan_result = result
@@ -1633,12 +1611,12 @@ elif page == "Meal Planner":
             ]
         )
         if has_saved_restrictions:
-            st.warning(
-                "Your restrictions are recorded, and you can still add "
-                "ingredients using either input method. However, this "
-                "version does not yet filter retrieved recipes by these "
-                "restrictions, so meal-plan generation is paused until the "
-                "planner's ingredient-level safety filter is implemented."
+            st.info(
+                "The planner will screen the ingredient lists stored with "
+                "each retrieved recipe and exclude detected conflicts. "
+                "Recipes with missing ingredient details are also excluded "
+                "when restrictions are active. This screening cannot detect "
+                "undeclared ingredients, substitutions, or cross-contact."
             )
 
         if saved_preferences.get("allergy_status") == "I'm not sure":
@@ -2712,8 +2690,28 @@ elif page == "Meal Planner":
         for warning in result.get("warnings", []):
             st.warning(warning)
 
+        excluded_recipes = result.get("excluded_recipes", [])
+        if excluded_recipes:
+            with st.expander(
+                f"Recipes excluded by your preferences ({len(excluded_recipes)})"
+            ):
+                for excluded in excluded_recipes:
+                    st.markdown(
+                        f"**{escape(str(excluded.get('recipe_name', 'Unknown recipe')))}**"
+                    )
+                    for reason in excluded.get("reasons", []):
+                        restriction = reason.get("restriction", "Restriction")
+                        ingredients = reason.get("ingredients", [])
+                        if ingredients:
+                            st.write(
+                                f"{restriction}: " + ", ".join(ingredients)
+                            )
+                        else:
+                            st.write(restriction)
+
         st.info(
-            "Your grocery list has been generated automatically. "
+            "Your grocery list has been generated automatically from the "
+            "selected recipes only. "
             "Open Grocery List to view it."
         )
 
