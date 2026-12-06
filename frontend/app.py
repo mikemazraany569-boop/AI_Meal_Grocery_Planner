@@ -400,6 +400,379 @@ def render_grocery_value(value):
 
 
 # ============================================================
+# PER-RECIPE MISSING INGREDIENT CALCULATION
+# ============================================================
+
+_RECIPE_UNIT_ALIASES = {
+    "kg": "kg", "kgs": "kg", "kilogram": "kg", "kilograms": "kg",
+    "kilogramme": "kg", "kilogrammes": "kg",
+    "g": "g", "gram": "g", "grams": "g", "gramme": "g", "grammes": "g",
+    "mg": "mg", "milligram": "mg", "milligrams": "mg",
+    "ml": "ml", "milliliter": "ml", "milliliters": "ml",
+    "millilitre": "ml", "millilitres": "ml",
+    "l": "L", "liter": "L", "liters": "L", "litre": "L", "litres": "L",
+    "tsp": "tsp", "teaspoon": "tsp", "teaspoons": "tsp",
+    "tbsp": "tbsp", "tablespoon": "tbsp", "tablespoons": "tbsp",
+    "cup": "cup", "cups": "cup",
+    "piece": "piece", "pieces": "piece", "pc": "piece", "pcs": "piece",
+    "clove": "clove", "cloves": "clove",
+    "bunch": "bunch", "bunches": "bunch",
+    "can": "can", "cans": "can", "pack": "pack", "packs": "pack",
+    "pinch": "pinch", "pinches": "pinch",
+    "slice": "slice", "slices": "slice",
+    "sprig": "sprig", "sprigs": "sprig",
+}
+
+_RECIPE_QUANTITY_TEXT_RE = re.compile(
+    r"^\s*(?P<quantity>\d+(?:[.,]\d+)?\s+\d+\s*/\s*\d+|"
+    r"\d+\s*/\s*\d+|\d+(?:[.,]\d+)?|[½¼¾⅓⅔⅛⅜⅝⅞])"
+    r"\s*(?P<unit>kilograms?|kilogrammes?|kgs?|grams?|grammes?|g|mgs?|"
+    r"milligrams?|milliliters?|millilitres?|ml|liters?|litres?|l|"
+    r"tablespoons?|tbsps?|teaspoons?|tsps?|cups?|pieces?|pcs?|pc|"
+    r"cloves?|bunches?|cans?|packs?|pinches?|slices?|sprigs?)?"
+    r"\s*(?:of\s+|de\s+|من\s+)?(?P<name>.+?)\s*$",
+    flags=re.IGNORECASE,
+)
+
+
+def _parse_positive_quantity(value):
+    """Parse simple decimal, mixed-fraction and fraction quantities."""
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, (int, float)):
+        number = float(value)
+        return number if number >= 0 else None
+
+    raw = str(value).strip().replace(",", ".")
+    fraction_chars = {
+        "½": "1/2", "¼": "1/4", "¾": "3/4", "⅓": "1/3",
+        "⅔": "2/3", "⅛": "1/8", "⅜": "3/8", "⅝": "5/8",
+        "⅞": "7/8",
+    }
+    if raw in fraction_chars:
+        raw = fraction_chars[raw]
+
+    try:
+        if re.fullmatch(r"\d+\s+\d+\s*/\s*\d+", raw):
+            whole, fraction = raw.split(None, 1)
+            numerator, denominator = fraction.split("/", 1)
+            denominator_value = float(denominator.strip())
+            if denominator_value == 0:
+                return None
+            number = float(whole) + float(numerator.strip()) / denominator_value
+        elif re.fullmatch(r"\d+\s*/\s*\d+", raw):
+            numerator, denominator = raw.split("/", 1)
+            denominator_value = float(denominator.strip())
+            if denominator_value == 0:
+                return None
+            number = float(numerator.strip()) / denominator_value
+        else:
+            number = float(raw)
+    except (TypeError, ValueError, ZeroDivisionError):
+        return None
+
+    return number if number >= 0 else None
+
+
+def _normalize_recipe_unit(unit):
+    if unit is None:
+        return ""
+    raw = re.sub(r"\s+", " ", str(unit).strip().casefold()).rstrip(".")
+    return _RECIPE_UNIT_ALIASES.get(raw, raw)
+
+
+def _quantity_to_base(quantity, unit):
+    """Return a comparable dimension and base quantity, or None if unknown."""
+    unit = _normalize_recipe_unit(unit)
+    if not unit:
+        return None
+
+    weight_factors = {"mg": 0.001, "g": 1.0, "kg": 1000.0}
+    volume_factors = {"ml": 1.0, "L": 1000.0}
+
+    if unit in weight_factors:
+        return "weight", float(quantity) * weight_factors[unit]
+    if unit in volume_factors:
+        return "volume", float(quantity) * volume_factors[unit]
+
+    # Kitchen units are compared only with the same unit. For example, a cup
+    # is not converted to grams because that depends on the ingredient.
+    return f"unit:{unit}", float(quantity)
+
+
+def _format_quantity(value):
+    return f"{value:.3f}".rstrip("0").rstrip(".") if value else "0"
+
+
+def _normalize_ingredient_match_key(name, normalizer=None):
+    """Make common singular/plural and canonical-name matches more reliable."""
+    if name is None:
+        return ""
+    raw = str(name).strip().casefold()
+    if not raw:
+        return ""
+
+    if normalizer is not None:
+        try:
+            normalized = normalizer.normalize(str(name))
+            if isinstance(normalized, str) and normalized.strip():
+                raw = normalized.strip().casefold()
+            elif isinstance(normalized, dict):
+                normalized_name = (
+                    normalized.get("canonical_name")
+                    or normalized.get("normalized_name")
+                    or normalized.get("name")
+                )
+                if normalized_name:
+                    raw = str(normalized_name).strip().casefold()
+        except Exception:
+            pass
+
+    raw = re.sub(r"\b(to taste|as needed|optional)\b", "", raw)
+    raw = re.sub(r"\s+", " ", raw).strip(" \t,;:.-")
+
+    simple_meat_names = {"beef", "lamb", "chicken", "turkey", "pork", "goat"}
+    if raw.endswith(" meat") and raw[:-5].strip() in simple_meat_names:
+        raw = raw[:-5].strip()
+
+    # Basic English plural handling (tomatoes -> tomato, lentils -> lentil).
+    words = raw.split()
+    if words:
+        last = words[-1]
+        non_plural_words = {
+            "couscous", "hummus", "asparagus", "molasses",
+            "watercress", "grass", "glass",
+        }
+        if last not in non_plural_words:
+            if len(last) > 4 and last.endswith("ies"):
+                words[-1] = last[:-3] + "y"
+            elif len(last) > 4 and last.endswith("oes"):
+                words[-1] = last[:-2]
+            elif len(last) > 3 and last.endswith("s") and not last.endswith("ss"):
+                words[-1] = last[:-1]
+        raw = " ".join(words)
+
+    return raw
+
+
+def _extract_recipe_ingredient_fields(item):
+    """Return ingredient name, amount and unit from recipe KB records."""
+    if isinstance(item, dict):
+        name = (
+            item.get("canonical_name")
+            or item.get("ingredient")
+            or item.get("name")
+            or item.get("ingredient_name")
+            or item.get("display_name")
+        )
+        quantity = (
+            item.get("quantity")
+            if item.get("quantity") is not None
+            else item.get("amount")
+        )
+        unit = item.get("unit") or item.get("measurement_unit") or ""
+
+        if isinstance(quantity, dict):
+            unit = unit or quantity.get("unit") or quantity.get("measurement_unit") or ""
+            quantity = quantity.get("value", quantity.get("amount", quantity.get("quantity")))
+
+        if isinstance(quantity, str):
+            quantity_match = _RECIPE_QUANTITY_TEXT_RE.match(
+                quantity.strip() + " ingredient"
+            )
+            if quantity_match:
+                parsed_amount = _parse_positive_quantity(
+                    quantity_match.group("quantity")
+                )
+                parsed_unit = _normalize_recipe_unit(
+                    quantity_match.group("unit")
+                )
+                if parsed_amount is not None:
+                    quantity = parsed_amount
+                    unit = unit or parsed_unit
+
+        return str(name).strip() if name else "", _parse_positive_quantity(quantity), _normalize_recipe_unit(unit)
+
+    if isinstance(item, str):
+        raw = item.strip()
+        match = _RECIPE_QUANTITY_TEXT_RE.match(raw)
+        if match:
+            quantity = _parse_positive_quantity(match.group("quantity"))
+            unit = _normalize_recipe_unit(match.group("unit"))
+            name = match.group("name").strip(" ,;،")
+            return name, quantity, unit
+        return raw, None, ""
+
+    return "", None, ""
+
+
+def _iter_recipe_ingredient_items(ingredients):
+    if isinstance(ingredients, list):
+        return ingredients
+    if isinstance(ingredients, tuple):
+        return list(ingredients)
+    if isinstance(ingredients, str):
+        return [ingredients]
+    if isinstance(ingredients, dict):
+        # A single ingredient record has recognizable name fields.
+        if any(key in ingredients for key in ("canonical_name", "ingredient", "name", "ingredient_name")):
+            return [ingredients]
+        # Some recipe sources store a mapping of ingredient name to amount.
+        mapped = []
+        for name, value in ingredients.items():
+            if isinstance(value, dict):
+                record = dict(value)
+                record.setdefault("name", name)
+            else:
+                record = {"name": name, "quantity": value}
+            mapped.append(record)
+        return mapped
+    return []
+
+
+def _build_remaining_inventory_stock(inventory, normalizer=None):
+    """Prepare mutable stock quantities, stored in comparable base units."""
+    stock = {}
+    for entry in inventory or []:
+        if not isinstance(entry, dict):
+            continue
+        name = (
+            entry.get("canonical_name")
+            or entry.get("name")
+            or entry.get("ingredient")
+            or entry.get("ingredient_name")
+        )
+        key = _normalize_ingredient_match_key(name, normalizer)
+        if not key:
+            continue
+
+        quantity = entry.get("quantity", entry.get("amount"))
+        unit = entry.get("unit") or entry.get("measurement_unit") or ""
+        if isinstance(quantity, dict):
+            unit = unit or quantity.get("unit") or ""
+            quantity = quantity.get("value", quantity.get("amount"))
+        if isinstance(quantity, str):
+            parsed = _RECIPE_QUANTITY_TEXT_RE.match(
+                quantity.strip() + " ingredient"
+            )
+            if parsed:
+                quantity = parsed.group("quantity")
+                unit = unit or parsed.group("unit") or ""
+
+        amount = _parse_positive_quantity(quantity)
+        normalized_unit = _normalize_recipe_unit(unit)
+        base = _quantity_to_base(amount, normalized_unit) if amount is not None else None
+
+        stock.setdefault(key, []).append({
+            "dimension": base[0] if base else None,
+            "amount": base[1] if base else 0.0,
+            "unit": normalized_unit,
+            "quantity_known": amount is not None,
+        })
+
+    return stock
+
+
+def calculate_recipe_missing_ingredients(recipe, remaining_stock, normalizer=None):
+    """Consume available stock and return the missing amounts for one recipe.
+
+    `remaining_stock` is intentionally shared across the weekly plan so stock
+    used by an earlier meal is not counted a second time for a later meal.
+    """
+    if not isinstance(recipe, dict):
+        return [], []
+
+    ingredients = (
+        recipe.get("ingredients_detailed")
+        or recipe.get("ingredients")
+        or recipe.get("recipe_ingredients")
+        or []
+    )
+
+    if not ingredients:
+        return [], [{
+            "name": "Recipe ingredients",
+            "message": "This recipe does not contain an ingredient list in the recipe database.",
+        }]
+
+    missing = []
+    review = []
+    seen = set()
+
+    for item in _iter_recipe_ingredient_items(ingredients):
+        name, required_quantity, unit = _extract_recipe_ingredient_fields(item)
+        key = _normalize_ingredient_match_key(name, normalizer)
+        if not name or not key:
+            continue
+
+        dedupe_key = (key, required_quantity, unit)
+        if dedupe_key in seen:
+            continue
+        seen.add(dedupe_key)
+
+        ingredient_stock = remaining_stock.get(key, [])
+
+        if required_quantity is None or not unit:
+            review.append({
+                "name": name,
+                "message": "The recipe does not specify a complete quantity and unit.",
+            })
+            continue
+
+        required_base = _quantity_to_base(required_quantity, unit)
+        if required_base is None:
+            review.append({
+                "name": name,
+                "message": f"The recipe unit '{unit}' cannot be compared automatically.",
+            })
+            continue
+
+        dimension, required_amount = required_base
+        compatible_stock = [
+            record for record in ingredient_stock
+            if record.get("dimension") == dimension and record.get("quantity_known")
+        ]
+        incompatible_stock = [
+            record for record in ingredient_stock
+            if record.get("quantity_known") and record.get("dimension") != dimension
+        ]
+        unknown_stock = [
+            record for record in ingredient_stock
+            if not record.get("quantity_known")
+        ]
+
+        if not compatible_stock and (incompatible_stock or unknown_stock):
+            review.append({
+                "name": name,
+                "message": "Inventory exists, but its quantity or measurement unit cannot be compared with this recipe.",
+            })
+            continue
+
+        available_amount = sum(record["amount"] for record in compatible_stock)
+        used_amount = min(required_amount, available_amount)
+        shortage = max(0.0, required_amount - used_amount)
+
+        # Deduct this recipe's use from the shared pantry stock.
+        amount_to_deduct = used_amount
+        for record in compatible_stock:
+            if amount_to_deduct <= 0:
+                break
+            deduction = min(record["amount"], amount_to_deduct)
+            record["amount"] -= deduction
+            amount_to_deduct -= deduction
+
+        if shortage > 1e-9:
+            factor = required_amount / required_quantity if required_quantity else 1.0
+            missing.append({
+                "name": name,
+                "quantity": _format_quantity(shortage / factor),
+                "unit": unit,
+            })
+
+    return missing, review
+
+
+# ============================================================
 # PDF GENERATION HELPERS
 # ============================================================
 
@@ -2563,10 +2936,27 @@ elif page == "Meal Planner":
         st.subheader("Your 7-Day Lebanese Meal Plan")
 
         st.caption(
-            "Explore your planned meals, ingredients, and preparation details."
+            "Review each Lebanese recipe and the extra ingredients you still need to prepare it."
         )
 
         weekly_plan = result.get("weekly_plan", [])
+
+        # Keep track of quantities left as each planned recipe is considered.
+        sync_inventory_from_manager()
+        inventory_manager = (
+            st.session_state.detection_service.inventory_manager
+            if st.session_state.detection_service is not None
+            else None
+        )
+        ingredient_normalizer = getattr(
+            inventory_manager,
+            "normalizer",
+            None,
+        )
+        _weekly_remaining_stock = _build_remaining_inventory_stock(
+            st.session_state.inventory,
+            ingredient_normalizer,
+        )
 
         for day_plan in weekly_plan:
 
@@ -2630,9 +3020,10 @@ elif page == "Meal Planner":
                     if description:
                         st.write(description)
 
-                    ingredients = recipe.get(
-                        "ingredients",
-                        recipe.get("ingredients_detailed", []),
+                    ingredients = (
+                        recipe.get("ingredients_detailed")
+                        or recipe.get("ingredients")
+                        or []
                     )
 
                     if ingredients:
@@ -2673,35 +3064,45 @@ elif page == "Meal Planner":
                             else:
                                 st.write(ingredients)
 
-                    instructions = (
-                        recipe.get("instructions")
-                        or recipe.get("preparation")
-                        or recipe.get("steps")
+                    # Calculate shortages using the remaining inventory.
+                    # The same stock is consumed across the weekly plan in
+                    # order, avoiding counting one pantry quantity twice.
+                    missing_ingredients, ingredient_review = (
+                        calculate_recipe_missing_ingredients(
+                            recipe,
+                            _weekly_remaining_stock,
+                            ingredient_normalizer,
+                        )
                     )
 
-                    if instructions:
+                    with st.expander("🛒 Missing ingredients for this recipe"):
+                        if missing_ingredients:
+                            st.markdown("**You still need:**")
+                            for missing_item in missing_ingredients:
+                                st.write(
+                                    f"- **{missing_item['name']}**: "
+                                    f"{missing_item['quantity']} {missing_item['unit']}"
+                                )
+                        elif not ingredient_review:
+                            st.success(
+                                "Your available inventory covers the quantities "
+                                "specified for this recipe."
+                            )
+                        else:
+                            st.info(
+                                "No definite shortage could be calculated for this recipe. "
+                                "Please review the ingredients listed below."
+                            )
 
-                        with st.expander("👩‍🍳 Preparation"):
-
-                            if isinstance(instructions, list):
-
-                                for index, instruction in enumerate(
-                                    instructions,
-                                    start=1,
-                                ):
-                                    if isinstance(instruction, dict):
-                                        instruction = (
-                                            instruction.get("instruction")
-                                            or instruction.get("step")
-                                            or instruction
-                                        )
-
-                                    st.write(
-                                        f"**Step {index}.** {instruction}"
-                                    )
-
-                            else:
-                                st.write(instructions)
+                        if ingredient_review:
+                            st.caption(
+                                "Some ingredients need a manual quantity check:"
+                            )
+                            for review_item in ingredient_review:
+                                st.write(
+                                    f"- **{review_item['name']}** — "
+                                    f"{review_item['message']}"
+                                )
 
                     st.divider()
 
