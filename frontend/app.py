@@ -1,4 +1,5 @@
 
+import base64
 import logging
 import re
 import sys
@@ -92,6 +93,142 @@ def sync_inventory_from_manager():
         st.session_state.inventory = (
             service.inventory_manager.get_inventory_details()
         )
+
+
+def render_zoomable_image(image, caption):
+    """Render an annotated PIL image with built-in zoom and pan controls."""
+
+    image_buffer = BytesIO()
+    image.convert("RGB").save(image_buffer, format="PNG")
+    encoded_image = base64.b64encode(
+        image_buffer.getvalue()
+    ).decode("ascii")
+    safe_caption = escape(str(caption))
+
+    component_html = f"""    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <style>
+          * {{ box-sizing: border-box; }}
+          body {{ margin: 0; font-family: Arial, sans-serif; color: #29352d; }}
+          .zoom-shell {{ width: 100%; }}
+          .toolbar {{
+            display: flex; align-items: center; justify-content: center;
+            gap: 8px; padding: 7px 8px; background: #eef1e8;
+            border: 1px solid #dfe6d8; border-bottom: 0;
+            border-radius: 12px 12px 0 0;
+          }}
+          .toolbar button {{
+            min-width: 38px; padding: 6px 10px; border: 1px solid #cbd6c8;
+            border-radius: 8px; background: #fffefa; color: #344b39;
+            font-size: 15px; font-weight: 700; cursor: pointer;
+          }}
+          .toolbar button:hover {{ background: #e2eadf; }}
+          #zoom-level {{ min-width: 52px; text-align: center; font-size: 12px; }}
+          .viewer {{
+            height: 430px; width: 100%; overflow: hidden; position: relative;
+            display: flex; align-items: center; justify-content: center;
+            background: #202620; border: 1px solid #dfe6d8;
+            border-radius: 0 0 12px 12px; touch-action: none;
+          }}
+          #annotated-photo {{
+            display: block; max-width: 100%; max-height: 100%;
+            width: auto; height: auto; object-fit: contain;
+            transform-origin: center center; user-select: none;
+            -webkit-user-drag: none; pointer-events: none;
+          }}
+          .hint {{ margin: 5px 2px 0; color: #788078; font-size: 11px; text-align: center; }}
+        </style>
+      </head>
+      <body>
+        <div class="zoom-shell">
+          <div class="toolbar">
+            <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+            <span id="zoom-level">100%</span>
+            <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" id="zoom-reset">Reset</button>
+          </div>
+          <div class="viewer" id="image-viewer">
+            <img id="annotated-photo" src="data:image/png;base64,{encoded_image}"
+                 alt="{safe_caption}">
+          </div>
+          <p class="hint">Use + / − or your mouse wheel to zoom. Drag the image to inspect details.</p>
+        </div>
+        <script>
+          (() => {{
+            const viewer = document.getElementById("image-viewer");
+            const photo = document.getElementById("annotated-photo");
+            const level = document.getElementById("zoom-level");
+            let scale = 1;
+            let offsetX = 0;
+            let offsetY = 0;
+            let dragging = false;
+            let lastX = 0;
+            let lastY = 0;
+
+            function updateView() {{
+              photo.style.transform = `translate(${{offsetX}}px, ${{offsetY}}px) scale(${{scale}})`;
+              level.textContent = `${{Math.round(scale * 100)}}%`;
+              viewer.style.cursor = scale > 1 ? (dragging ? "grabbing" : "grab") : "default";
+            }}
+
+            function changeZoom(amount) {{
+              const nextScale = Math.max(1, Math.min(5, scale + amount));
+              if (nextScale === 1) {{
+                offsetX = 0;
+                offsetY = 0;
+              }}
+              scale = nextScale;
+              updateView();
+            }}
+
+            document.getElementById("zoom-in").addEventListener("click", () => changeZoom(0.25));
+            document.getElementById("zoom-out").addEventListener("click", () => changeZoom(-0.25));
+            document.getElementById("zoom-reset").addEventListener("click", () => {{
+              scale = 1; offsetX = 0; offsetY = 0; updateView();
+            }});
+
+            viewer.addEventListener("wheel", (event) => {{
+              event.preventDefault();
+              changeZoom(event.deltaY < 0 ? 0.2 : -0.2);
+            }}, {{ passive: false }});
+
+            viewer.addEventListener("pointerdown", (event) => {{
+              if (scale <= 1) return;
+              dragging = true;
+              lastX = event.clientX;
+              lastY = event.clientY;
+              viewer.setPointerCapture(event.pointerId);
+              updateView();
+            }});
+
+            viewer.addEventListener("pointermove", (event) => {{
+              if (!dragging) return;
+              offsetX += event.clientX - lastX;
+              offsetY += event.clientY - lastY;
+              lastX = event.clientX;
+              lastY = event.clientY;
+              updateView();
+            }});
+
+            function stopDragging() {{ dragging = false; updateView(); }}
+            viewer.addEventListener("pointerup", stopDragging);
+            viewer.addEventListener("pointercancel", stopDragging);
+            photo.addEventListener("load", updateView);
+            updateView();
+          }})();
+        </script>
+      </body>
+    </html>
+    """
+
+    st.components.v1.html(
+        component_html,
+        height=515,
+        scrolling=False,
+    )
 
 
 def initialize_services():
@@ -1487,7 +1624,7 @@ elif page == "Meal Planner":
                         st.session_state.detection_result = (
                             st.session_state.detection_service.detect_and_map(
                                 uploaded_files,
-                                confidence=0.25,
+                                confidence=0.7,
                             )
                         )
 
@@ -1575,10 +1712,9 @@ elif page == "Meal Planner":
 
                         if annotated_image is not None:
 
-                            st.image(
+                            render_zoomable_image(
                                 annotated_image,
                                 caption="Detected objects and confidence scores",
-                                use_container_width=True,
                             )
 
                         else:
@@ -1964,6 +2100,65 @@ elif page == "Meal Planner":
             key="ingredient_text",
         )
 
+        manual_ingredients = [
+            item.strip()
+            for item in re.split(r"[,;\n،]+", ingredient_text)
+            if item.strip()
+        ]
+
+        manual_entries = []
+
+        if manual_ingredients:
+            st.caption(
+                "Enter the amount and unit for each ingredient. "
+                "Use g/kg for dry goods such as rice and lentils, "
+                "ml/L for liquids, and piece for countable foods."
+            )
+
+            for index, ingredient in enumerate(manual_ingredients):
+                with st.container(border=True):
+                    st.markdown(f"**{escape(ingredient)}**")
+                    quantity_col, unit_col = st.columns([1, 1])
+
+                    with quantity_col:
+                        quantity = st.number_input(
+                            "Quantity",
+                            min_value=0.0,
+                            value=0.0,
+                            step=0.5,
+                            format="%.2f",
+                            key=f"manual_quantity_{index}_{ingredient.casefold()}",
+                        )
+
+                    with unit_col:
+                        unit = st.selectbox(
+                            "Unit",
+                            [
+                                "Select unit",
+                                "piece",
+                                "g",
+                                "kg",
+                                "ml",
+                                "L",
+                                "tsp",
+                                "tbsp",
+                                "cup",
+                                "bunch",
+                                "clove",
+                                "can",
+                                "pack",
+                            ],
+                            key=f"manual_unit_{index}_{ingredient.casefold()}",
+                        )
+
+                manual_entries.append(
+                    {
+                        "ingredient": ingredient,
+                        "quantity": quantity,
+                        "unit": unit,
+                    }
+                )
+
         if st.button(
             "Save my ingredients",
             type="primary",
@@ -1974,75 +2169,70 @@ elif page == "Meal Planner":
             ),
         ):
 
-            ingredients = [
-                item.strip()
-                for item in re.split(
-                    r"[,;\n،]+",
-                    ingredient_text,
-                )
-                if item.strip()
-            ]
-
-            if not ingredients:
-
-                st.warning(
-                    "Please enter at least one ingredient."
-                )
+            if not manual_entries:
+                st.warning("Please enter at least one ingredient.")
 
             else:
+                invalid_entries = [
+                    entry["ingredient"]
+                    for entry in manual_entries
+                    if entry["quantity"] <= 0
+                    or entry["unit"] == "Select unit"
+                ]
 
-                added = []
-                rejected = []
-
-                for ingredient in ingredients:
-
-                    success = (
-                        st.session_state.detection_service
-                        .inventory_manager
-                        .add_ingredient(
-                            ingredient=ingredient,
-                            quantity=1,
-                            unit="piece",
-                        )
-                    )
-
-                    if success:
-                        added.append(ingredient)
-                    else:
-                        rejected.append(ingredient)
-
-                sync_inventory_from_manager()
-
-                st.session_state.input_method = "text"
-
-                st.session_state.inventory_confirmed = bool(
-                    st.session_state.inventory
-                )
-
-                st.session_state.meal_plan_result = None
-                st.session_state.grocery_result = None
-
-                if added:
-
-                    st.success(
-                        f"Added {len(added)} ingredient(s) to inventory."
-                    )
-
-                    st.write("### Added ingredients")
-
-                    for ingredient in added:
-                        st.write(f"🥬 {ingredient}")
-
-                if rejected:
-
+                if invalid_entries:
                     st.warning(
-                        "These ingredients were not added, possibly because "
-                        "they already exist in your inventory: "
-                        + ", ".join(rejected)
+                        "Enter a quantity greater than zero and select a unit "
+                        "for every ingredient before saving: "
+                        + ", ".join(invalid_entries)
                     )
 
-                if not added and not rejected:
-                    st.warning("No ingredients were added.")
+                else:
+                    added = []
+                    rejected = []
+
+                    for entry in manual_entries:
+                        success = (
+                            st.session_state.detection_service
+                            .inventory_manager
+                            .add_ingredient(
+                                ingredient=entry["ingredient"],
+                                quantity=entry["quantity"],
+                                unit=entry["unit"],
+                            )
+                        )
+
+                        if success:
+                            added.append(entry["ingredient"])
+                        else:
+                            rejected.append(entry["ingredient"])
+
+                    sync_inventory_from_manager()
+
+                    st.session_state.input_method = "text"
+                    st.session_state.inventory_confirmed = bool(
+                        st.session_state.inventory
+                    )
+                    st.session_state.meal_plan_result = None
+                    st.session_state.grocery_result = None
+
+                    if added:
+                        st.success(
+                            f"Added {len(added)} ingredient(s) to inventory."
+                        )
+                        st.write("### Added ingredients")
+                        for ingredient in added:
+                            st.write(f"🥬 {ingredient}")
+
+                    if rejected:
+                        st.warning(
+                            "These ingredients were not added, possibly "
+                            "because they already exist in your inventory: "
+                            + ", ".join(rejected)
+                        )
+
+                    if not added and not rejected:
+                        st.warning("No ingredients were added.")
 
     # --------------------------------------------------------
     # GENERATE WEEKLY MEAL PLAN
@@ -2180,10 +2370,7 @@ elif page == "Meal Planner":
 
                     if isinstance(coverage, (int, float)):
 
-                        coverage = max(
-                            0,
-                            min(1, coverage),
-                        )
+                        coverage = max(0.0, min(1.0, coverage))
 
                         st.progress(
                             coverage,
@@ -2345,71 +2532,6 @@ elif page == "Meal Planner":
             )
 
 
-        # MEAL PLAN SUMMARY
-
-        summary = result.get("summary", {})
-
-        st.subheader("Meal Plan Summary")
-
-        col1, col2, col3 = st.columns(3)
-
-        col1.metric(
-            "Planned meals",
-            summary.get("planned_meals", 0),
-        )
-
-        col2.metric(
-            "Expiring ingredients",
-            summary.get("expiring_ingredients", 0),
-        )
-
-        col3.metric(
-            "Missing grocery items",
-            summary.get("shopping_items", 0),
-        )
-
-        for warning in result.get("warnings", []):
-            st.warning(warning)
-
-        st.info(
-            "Your grocery list has been generated automatically. "
-            "Open Grocery List to view it."
-        )
-
-        # ----------------------------------------------------
-        # DOWNLOAD MEAL PLAN AS PDF
-        # ----------------------------------------------------
-
-        st.divider()
-
-        st.subheader("📄 Download Your Meal Plan")
-
-        try:
-
-            pdf_data = build_meal_plan_pdf(
-                result=result,
-                grocery_result=st.session_state.grocery_result,
-            )
-
-            st.download_button(
-                label="⬇️ Download Meal Plan as PDF",
-                data=pdf_data,
-                file_name="lebanese_weekly_meal_plan.pdf",
-                mime="application/pdf",
-                type="primary",
-                use_container_width=True,
-                key="download_meal_plan_pdf",
-            )
-
-        except Exception as error:
-
-            logger.exception(
-                "PDF generation failed."
-            )
-
-            st.error(
-                f"Could not generate the PDF: {error}"
-            )
 
 
 

@@ -26,8 +26,9 @@ class FolderIngredientDetector:
         )
 
     @staticmethod
-    
-    def _annotate_image(self, image, detections):
+    def _annotate_image(image, detections):
+        """Draw bounding boxes and confidence scores on an image."""
+
         draw = ImageDraw.Draw(image)
 
         try:
@@ -55,12 +56,12 @@ class FolderIngredientDetector:
 
             # Draw bounding box
             draw.rectangle(
-            (x1, y1, x2, y2),
-            outline=color,
-            width=3,
-        )
+                (x1, y1, x2, y2),
+                outline=color,
+                width=3,
+            )
 
-            # Confidence label displayed inside the image
+            # Prepare confidence label
             text = f"{label} {confidence * 100:.1f}%"
 
             text_bbox = draw.textbbox((0, 0), text, font=font)
@@ -70,28 +71,27 @@ class FolderIngredientDetector:
             label_x = x1
             label_y = max(0, y1 - text_height - 8)
 
-        # Background behind the label
+            # Draw label background
             draw.rectangle(
-            (
-                label_x,
-                label_y,
-                min(image.width - 1, label_x + text_width + 8),
-                min(image.height - 1, label_y + text_height + 8),
-            ),
-            fill=color,
-        )
+                (
+                    label_x,
+                    label_y,
+                    min(image.width - 1, label_x + text_width + 8),
+                    min(image.height - 1, label_y + text_height + 8),
+                ),
+                fill=color,
+            )
 
-        # Draw label text
+            # Draw label text
             draw.text(
-            (label_x + 4, label_y + 3),
-            text,
-            fill="white",
-            font=font,
-        )
+                (label_x + 4, label_y + 3),
+                text,
+                fill="white",
+                font=font,
+            )
 
         return image
-
-
+    
     def process(self, uploaded_files, confidence=0.7):
 
         if (
