@@ -288,6 +288,147 @@ except Exception as exc:
 
 
 # ============================================================
+# MANUAL INGREDIENT PARSING
+# ============================================================
+
+MANUAL_UNIT_OPTIONS = [
+    "Select unit",
+    "piece",
+    "mg",
+    "g",
+    "kg",
+    "ml",
+    "L",
+    "tsp",
+    "tbsp",
+    "cup",
+    "bunch",
+    "clove",
+    "can",
+    "pack",
+]
+
+_MANUAL_QUANTITY_PATTERN = re.compile(
+    r"^\s*"
+    r"(?P<quantity>\d+(?:\.\d+)?|\d+\s*/\s*\d+)"
+    r"\s*"
+    r"(?P<unit>"
+    r"kilograms?|kilogrammes?|kilos?|kgs?|kg|"
+    r"milligrams?|milligrammes?|mgs?|mg|"
+    r"grams?|grammes?|g|"
+    r"milliliters?|millilitres?|ml|"
+    r"liters?|litres?|l|"
+    r"teaspoons?|tsps?|tsp|"
+    r"tablespoons?|tbsps?|tbsp|"
+    r"cups?|"
+    r"كيلوغرام(?:ات)?|كيلوجرام(?:ات)?|كيلو|كغ|"
+    r"مليغرام(?:ات)?|ملغ|"
+    r"غرام(?:ات)?|جرام(?:ات)?|غ|"
+    r"ملليلتر(?:ات)?|مل|"
+    r"لتر(?:ات)?|ل|"
+    r"ملعقة\s+صغيرة|ملعقة\s+كبيرة|كوب(?:ات)?"
+    r")"
+    r"(?=\s|$)"
+    r"\s*"
+    r"(?:(?:of|de|du|des|d['’]|من)\s*)?"
+    r"(?P<ingredient>.+?)\s*$",
+    flags=re.IGNORECASE,
+)
+
+_MANUAL_UNIT_ALIASES = {
+    "kg": "kg", "kgs": "kg", "kilo": "kg", "kilos": "kg",
+    "kilogram": "kg", "kilograms": "kg", "kilogramme": "kg",
+    "kilogrammes": "kg", "كيلو": "kg", "كغ": "kg",
+    "كيلوغرام": "kg", "كيلوغرامات": "kg", "كيلوجرام": "kg",
+    "كيلوجرامات": "kg",
+    "g": "g", "gram": "g", "grams": "g", "gramme": "g",
+    "grammes": "g", "غ": "g", "غرام": "g", "غرامات": "g",
+    "جرام": "g", "جرامات": "g",
+    "mg": "mg", "mgs": "mg", "milligram": "mg",
+    "milligrams": "mg", "milligramme": "mg",
+    "milligrammes": "mg", "ملغ": "mg", "مليغرام": "mg",
+    "مليغرامات": "mg",
+    "ml": "ml", "milliliter": "ml", "milliliters": "ml",
+    "millilitre": "ml", "millilitres": "ml", "مل": "ml",
+    "ملليلتر": "ml", "ملليلترات": "ml",
+    "l": "L", "liter": "L", "liters": "L", "litre": "L",
+    "litres": "L", "ل": "L", "لتر": "L", "لترات": "L",
+    "tsp": "tsp", "tsps": "tsp", "teaspoon": "tsp",
+    "teaspoons": "tsp", "ملعقة صغيرة": "tsp",
+    "tbsp": "tbsp", "tbsps": "tbsp", "tablespoon": "tbsp",
+    "tablespoons": "tbsp", "ملعقة كبيرة": "tbsp",
+    "cup": "cup", "cups": "cup", "كوب": "cup", "كوبات": "cup",
+}
+
+
+def parse_manual_ingredient_entry(value):
+    """Parse entries such as '1 kg of beef meat' into name, amount and unit.
+
+    Plain ingredient names remain valid; their quantity and unit are entered
+    with the corresponding Streamlit controls.
+    """
+    raw_value = str(value).strip()
+    if not raw_value:
+        return {
+            "raw": raw_value,
+            "ingredient": "",
+            "quantity": None,
+            "unit": None,
+        }
+
+    match = _MANUAL_QUANTITY_PATTERN.match(raw_value)
+    if not match:
+        return {
+            "raw": raw_value,
+            "ingredient": raw_value,
+            "quantity": None,
+            "unit": None,
+        }
+
+    ingredient = match.group("ingredient").strip(" \t,;،")
+    quantity_text = match.group("quantity").replace(" ", "")
+    unit_text = re.sub(r"\s+", " ", match.group("unit").casefold()).strip()
+    unit = _MANUAL_UNIT_ALIASES.get(unit_text)
+
+    if not ingredient or unit is None:
+        return {
+            "raw": raw_value,
+            "ingredient": raw_value,
+            "quantity": None,
+            "unit": None,
+        }
+
+    if "/" in quantity_text:
+        numerator, denominator = quantity_text.split("/", 1)
+        denominator_value = float(denominator)
+        quantity = (
+            float(numerator) / denominator_value
+            if denominator_value
+            else 0.0
+        )
+    else:
+        quantity = float(quantity_text)
+
+    # 'Beef meat' is a common redundant phrasing. Use the canonical
+    # ingredient label already used by the project's ingredient database.
+    simple_meat_names = {
+        "beef", "lamb", "chicken", "turkey", "pork", "goat"
+    }
+    folded_ingredient = ingredient.casefold()
+    if folded_ingredient.endswith(" meat"):
+        possible_name = ingredient[:-5].strip()
+        if possible_name.casefold() in simple_meat_names:
+            ingredient = possible_name
+
+    return {
+        "raw": raw_value,
+        "ingredient": ingredient,
+        "quantity": quantity,
+        "unit": unit,
+    }
+
+
+# ============================================================
 # INVENTORY MANAGEMENT
 # ============================================================
 
@@ -2291,16 +2432,17 @@ elif page == "Meal Planner":
             "What ingredients do you have?",
             placeholder=(
                 "Example:\n"
-                "Tomatoes, onions, rice, lentils, potatoes\n"
-                "طماطم، بصل، أرز، عدس\n"
-                "Tomates, oignons, riz, lentilles"
+                "1 kg of beef meat, 1 kg of tomatoes, 500 g of salt\n"
+                "1.5 kg rice, 250 g lentils\n"
+                "1 كيلو من الطماطم، 500 غرام من الملح\n"
+                "1 kg de tomates, 500 g de lentilles"
             ),
             height=160,
             key="ingredient_text",
         )
 
         manual_ingredients = [
-            item.strip()
+            parse_manual_ingredient_entry(item)
             for item in re.split(r"[,;\n،]+", ingredient_text)
             if item.strip()
         ]
@@ -2309,49 +2451,72 @@ elif page == "Meal Planner":
 
         if manual_ingredients:
             st.caption(
-                "Enter the amount and unit for each ingredient. "
-                "Use g/kg for dry goods such as rice and lentils, "
-                "ml/L for liquids, and piece for countable foods."
+                "You can type amounts directly, for example: "
+                "1 kg of beef meat, 1 kg of tomatoes, 500 g of salt. "
+                "The app detects the quantity and unit automatically. "
+                "You can also type ingredient names alone and fill in their "
+                "amounts below. Use a period for decimal amounts, e.g. 0.5 kg."
             )
 
-            for index, ingredient in enumerate(manual_ingredients):
+            for index, parsed in enumerate(manual_ingredients):
+                ingredient = parsed["ingredient"]
+                parsed_quantity = parsed["quantity"]
+                parsed_unit = parsed["unit"]
+                safe_ingredient_key = re.sub(
+                    r"[^a-z0-9]+",
+                    "_",
+                    ingredient.casefold(),
+                ).strip("_")[:40] or "ingredient"
+                parsed_signature = (
+                    f"{parsed_quantity}_{parsed_unit or 'none'}"
+                )
+
                 with st.container(border=True):
-                    st.markdown(f"**{escape(ingredient)}**")
+                    st.markdown(f"**{escape(ingredient or parsed['raw'])}**")
+                    if parsed_quantity is not None and parsed_unit is not None:
+                        st.caption(
+                            f"Detected amount: {parsed_quantity:g} {parsed_unit}. "
+                            "You can adjust it below."
+                        )
+
                     quantity_col, unit_col = st.columns([1, 1])
 
                     with quantity_col:
                         quantity = st.number_input(
                             "Quantity",
                             min_value=0.0,
-                            value=0.0,
+                            value=(
+                                float(parsed_quantity)
+                                if parsed_quantity is not None
+                                else 0.0
+                            ),
                             step=0.5,
-                            format="%.2f",
-                            key=f"manual_quantity_{index}_{ingredient.casefold()}",
+                            format="%.3f",
+                            key=(
+                                f"manual_quantity_{index}_"
+                                f"{safe_ingredient_key}_{parsed_signature}"
+                            ),
                         )
 
                     with unit_col:
+                        selected_unit_index = (
+                            MANUAL_UNIT_OPTIONS.index(parsed_unit)
+                            if parsed_unit in MANUAL_UNIT_OPTIONS
+                            else 0
+                        )
                         unit = st.selectbox(
                             "Unit",
-                            [
-                                "Select unit",
-                                "piece",
-                                "g",
-                                "kg",
-                                "ml",
-                                "L",
-                                "tsp",
-                                "tbsp",
-                                "cup",
-                                "bunch",
-                                "clove",
-                                "can",
-                                "pack",
-                            ],
-                            key=f"manual_unit_{index}_{ingredient.casefold()}",
+                            MANUAL_UNIT_OPTIONS,
+                            index=selected_unit_index,
+                            key=(
+                                f"manual_unit_{index}_"
+                                f"{safe_ingredient_key}_{parsed_signature}"
+                            ),
                         )
 
                 manual_entries.append(
                     {
+                        "raw": parsed["raw"],
                         "ingredient": ingredient,
                         "quantity": quantity,
                         "unit": unit,
@@ -2373,16 +2538,17 @@ elif page == "Meal Planner":
 
             else:
                 invalid_entries = [
-                    entry["ingredient"]
+                    entry["raw"]
                     for entry in manual_entries
-                    if entry["quantity"] <= 0
+                    if not entry["ingredient"]
+                    or entry["quantity"] <= 0
                     or entry["unit"] == "Select unit"
                 ]
 
                 if invalid_entries:
                     st.warning(
-                        "Enter a quantity greater than zero and select a unit "
-                        "for every ingredient before saving: "
+                        "Enter a valid ingredient, a quantity greater than zero, "
+                        "and a unit for every entry: "
                         + ", ".join(invalid_entries)
                     )
 
@@ -2401,10 +2567,14 @@ elif page == "Meal Planner":
                             )
                         )
 
+                        display_entry = (
+                            f"{entry['quantity']:g} {entry['unit']} "
+                            f"{entry['ingredient']}"
+                        )
                         if success:
-                            added.append(entry["ingredient"])
+                            added.append(display_entry)
                         else:
-                            rejected.append(entry["ingredient"])
+                            rejected.append(entry["raw"])
 
                     sync_inventory_from_manager()
 
@@ -2425,13 +2595,15 @@ elif page == "Meal Planner":
 
                     if rejected:
                         st.warning(
-                            "These ingredients were not added, possibly "
-                            "because they already exist in your inventory: "
+                            "These entries could not be added. They may already "
+                            "exist in your inventory or their ingredient names "
+                            "may not be recognized: "
                             + ", ".join(rejected)
                         )
 
                     if not added and not rejected:
                         st.warning("No ingredients were added.")
+
 
     # --------------------------------------------------------
     # GENERATE WEEKLY MEAL PLAN
