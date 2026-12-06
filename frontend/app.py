@@ -3076,33 +3076,22 @@ elif page == "Meal Planner":
                     )
 
                     with st.expander("🛒 Missing ingredients for this recipe"):
+                        # Show only actual quantity shortfalls calculated from
+                        # the user's inventory. Do not repeat ingredients that
+                        # are already available or list review-only items here.
                         if missing_ingredients:
-                            st.markdown("**You still need:**")
                             for missing_item in missing_ingredients:
                                 st.write(
                                     f"- **{missing_item['name']}**: "
                                     f"{missing_item['quantity']} {missing_item['unit']}"
                                 )
-                        elif not ingredient_review:
-                            st.success(
-                                "Your available inventory covers the quantities "
-                                "specified for this recipe."
+                        elif ingredient_review:
+                            st.caption(
+                                "No missing quantity could be confirmed from the "
+                                "available recipe details."
                             )
                         else:
-                            st.info(
-                                "No definite shortage could be calculated for this recipe. "
-                                "Please review the ingredients listed below."
-                            )
-
-                        if ingredient_review:
-                            st.caption(
-                                "Some ingredients need a manual quantity check:"
-                            )
-                            for review_item in ingredient_review:
-                                st.write(
-                                    f"- **{review_item['name']}** — "
-                                    f"{review_item['message']}"
-                                )
+                            st.success("No missing ingredients for this recipe.")
 
                     st.divider()
 
