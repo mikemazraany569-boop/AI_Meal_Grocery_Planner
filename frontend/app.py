@@ -1,14 +1,20 @@
 
 import base64
+import inspect
 import logging
 import re
 import sys
-from datetime import date
+from datetime import date, datetime, timezone
 from html import escape
 from io import BytesIO
 from pathlib import Path
 
 import streamlit as st
+
+try:
+    from supabase import create_client
+except ImportError:
+    create_client = None
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
@@ -76,6 +82,14 @@ def initialize_state():
         "index_load_info": None,
         "food_preferences_confirmed": False,
         "food_preferences_profile": {},
+        "supabase_client": None,
+        "supabase_user_id": None,
+        "supabase_user_email": None,
+        "supabase_data_loaded": False,
+        "inventory_input_metadata": {},
+        "latest_planning_session_id": None,
+        "persistence_error": None,
+        "database_restore_error": None,
     }
 
     for key, value in defaults.items():
@@ -84,6 +98,547 @@ def initialize_state():
 
 
 initialize_state()
+
+
+# ============================================================
+# SUPABASE AUTHENTICATION AND PERSISTENCE
+# ============================================================
+
+def _supabase_credentials():
+    """Read the public Supabase URL and publishable/anon key from secrets."""
+    try:
+        section = st.secrets.get("supabase", {})
+        if not isinstance(section, dict):
+            section = dict(section)
+
+        url = (
+            section.get("url")
+            or st.secrets.get("SUPABASE_URL")
+            or st.secrets.get("supabase_url")
+        )
+        key = (
+            section.get("publishable_key")
+            or section.get("anon_key")
+            or st.secrets.get("SUPABASE_PUBLISHABLE_KEY")
+            or st.secrets.get("SUPABASE_ANON_KEY")
+        )
+        return url, key
+    except Exception:
+        return None, None
+
+
+def get_supabase_client():
+    """Create one Supabase client per Streamlit browser session."""
+    existing = st.session_state.get("supabase_client")
+    if existing is not None:
+        return existing
+
+    if create_client is None:
+        return None
+
+    url, key = _supabase_credentials()
+    if not url or not key:
+        return None
+
+    client = create_client(url, key)
+    st.session_state.supabase_client = client
+    return client
+
+
+def _field(value, name, default=None):
+    if isinstance(value, dict):
+        return value.get(name, default)
+    return getattr(value, name, default)
+
+
+def _json_safe(value):
+    """Convert app values such as dates and NumPy scalars to JSON-safe values."""
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    if isinstance(value, (date, datetime)):
+        return value.isoformat()
+    if isinstance(value, dict):
+        return {str(key): _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple, set)):
+        return [_json_safe(item) for item in value]
+
+    # Support NumPy scalar values without requiring NumPy in this file.
+    item_method = getattr(value, "item", None)
+    if callable(item_method):
+        try:
+            return _json_safe(item_method())
+        except Exception:
+            pass
+
+    model_dump = getattr(value, "model_dump", None)
+    if callable(model_dump):
+        try:
+            return _json_safe(model_dump())
+        except Exception:
+            pass
+
+    return str(value)
+
+
+def _set_authenticated_user(response):
+    user = _field(response, "user")
+    session = _field(response, "session")
+    user_id = _field(user, "id")
+    if not user_id or session is None:
+        return False
+
+    st.session_state.supabase_user_id = str(user_id)
+    st.session_state.supabase_user_email = (
+        _field(user, "email") or ""
+    )
+    st.session_state.supabase_data_loaded = False
+    return True
+
+
+def _clear_authenticated_session():
+    client = st.session_state.get("supabase_client")
+    if client is not None:
+        try:
+            client.auth.sign_out()
+        except Exception:
+            logger.exception("Supabase sign-out failed.")
+
+    # Clear user-specific state so another account cannot see it in this session.
+    keys_to_reset = {
+        "supabase_client": None,
+        "supabase_user_id": None,
+        "supabase_user_email": None,
+        "supabase_data_loaded": False,
+        "inventory": [],
+        "input_method": None,
+        "inventory_confirmed": False,
+        "detection_result": None,
+        "detection_saved": False,
+        "last_detection_error": None,
+        "meal_plan_result": None,
+        "grocery_result": None,
+        "food_preferences_confirmed": False,
+        "food_preferences_profile": {},
+        "inventory_input_metadata": {},
+        "latest_planning_session_id": None,
+        "persistence_error": None,
+        "database_restore_error": None,
+        "detection_service": None,
+        "weekly_meal_planner": None,
+    }
+    for key, value in keys_to_reset.items():
+        st.session_state[key] = value
+
+    # Remove prior account's form contents and dynamic ingredient widget values.
+    sensitive_widget_keys = {
+        "main_navigation",
+        "ingredient_text",
+        "ingredient_input_choice",
+        "fridge_upload_multiple",
+        "food_allergy_status_input",
+        "food_allergens_input",
+        "other_food_allergies_input",
+        "dietary_preferences_input",
+        "other_foods_to_avoid_input",
+        "auth_sign_in_email",
+        "auth_sign_in_password",
+        "auth_sign_up_email",
+        "auth_sign_up_password",
+        "auth_sign_up_confirm_password",
+    }
+    dynamic_prefixes = (
+        "manual_quantity_", "manual_quantity_type_", "manual_unit_",
+        "detected_quantity_", "detected_unit_", "detected_expiry_",
+        "confirm_detected_", "has_expiry_",
+    )
+    for key in list(st.session_state.keys()):
+        if key in sensitive_widget_keys or key.startswith(dynamic_prefixes):
+            st.session_state.pop(key, None)
+
+
+def render_authentication_gate():
+    """Require a Supabase-authenticated user before showing private app data."""
+    client = get_supabase_client()
+
+    if create_client is None:
+        st.error(
+            "The Supabase Python package is missing. Add "
+            "`supabase>=2.0.0,<3.0.0` to requirements.txt and install it."
+        )
+        st.stop()
+
+    if client is None:
+        st.error(
+            "Supabase credentials were not found. Configure the project URL "
+            "and publishable (or legacy anon) key in .streamlit/secrets.toml."
+        )
+        st.stop()
+
+    if st.session_state.get("supabase_user_id"):
+        return
+
+    st.title("🍃 Lebanese Meal & Grocery Planner")
+    st.subheader("Sign in to save and retrieve your kitchen data")
+    st.write(
+        "Create an account or sign in to keep your inventory, meal plans, "
+        "and grocery history private to your account."
+    )
+
+    sign_in_tab, sign_up_tab = st.tabs(["Sign in", "Create account"])
+
+    with sign_in_tab:
+        with st.form("supabase_sign_in_form"):
+            email = st.text_input("Email address", key="auth_sign_in_email")
+            password = st.text_input(
+                "Password", type="password", key="auth_sign_in_password"
+            )
+            submitted = st.form_submit_button(
+                "Sign in", type="primary", use_container_width=True
+            )
+
+        if submitted:
+            if not email.strip() or not password:
+                st.warning("Enter your email address and password.")
+            else:
+                try:
+                    response = client.auth.sign_in_with_password(
+                        {"email": email.strip(), "password": password}
+                    )
+                    if _set_authenticated_user(response):
+                        st.rerun()
+                    st.error(
+                        "Supabase did not return an authenticated session. "
+                        "Check your email confirmation settings and try again."
+                    )
+                except Exception as error:
+                    logger.exception("Supabase sign-in failed.")
+                    st.error(f"Sign-in failed: {error}")
+
+    with sign_up_tab:
+        with st.form("supabase_sign_up_form"):
+            new_email = st.text_input(
+                "Email address", key="auth_sign_up_email"
+            )
+            new_password = st.text_input(
+                "Create password",
+                type="password",
+                key="auth_sign_up_password",
+            )
+            confirm_password = st.text_input(
+                "Confirm password",
+                type="password",
+                key="auth_sign_up_confirm_password",
+            )
+            submitted = st.form_submit_button(
+                "Create account", type="primary", use_container_width=True
+            )
+
+        if submitted:
+            if not new_email.strip() or not new_password:
+                st.warning("Enter an email address and password.")
+            elif new_password != confirm_password:
+                st.warning("The passwords do not match.")
+            elif len(new_password) < 8:
+                st.warning("Use a password with at least 8 characters.")
+            else:
+                try:
+                    response = client.auth.sign_up(
+                        {
+                            "email": new_email.strip(),
+                            "password": new_password,
+                        }
+                    )
+                    if _set_authenticated_user(response):
+                        st.success("Account created. You are now signed in.")
+                        st.rerun()
+                    st.success(
+                        "Account created. Check your email for the confirmation "
+                        "link, then return here and sign in."
+                    )
+                except Exception as error:
+                    logger.exception("Supabase sign-up failed.")
+                    st.error(f"Account creation failed: {error}")
+
+    st.caption(
+        "Your password is sent to Supabase Authentication; it is not stored "
+        "in the application database."
+    )
+    st.stop()
+
+
+def save_latest_user_state():
+    """Upsert the user's latest app state into public.user_app_data."""
+    client = get_supabase_client()
+    user_id = st.session_state.get("supabase_user_id")
+    if client is None or not user_id:
+        return False
+
+    app_state = {
+        "version": 1,
+        "inventory": _json_safe(st.session_state.get("inventory", [])),
+        "input_method": st.session_state.get("input_method"),
+        "inventory_confirmed": bool(
+            st.session_state.get("inventory_confirmed", False)
+        ),
+        "inventory_input": _json_safe(
+            st.session_state.get("inventory_input_metadata", {})
+        ),
+        "food_preferences_confirmed": bool(
+            st.session_state.get("food_preferences_confirmed", False)
+        ),
+        "food_preferences_profile": _json_safe(
+            st.session_state.get("food_preferences_profile", {})
+        ),
+        "meal_plan_result": _json_safe(
+            st.session_state.get("meal_plan_result") or {}
+        ),
+        "grocery_result": _json_safe(
+            st.session_state.get("grocery_result") or {}
+        ),
+    }
+
+    try:
+        client.table("user_app_data").upsert(
+            {
+                "user_id": user_id,
+                "app_state": app_state,
+                "updated_at": datetime.now(timezone.utc).isoformat(),
+            },
+            on_conflict="user_id",
+        ).execute()
+        st.session_state.persistence_error = None
+        return True
+    except Exception as error:
+        logger.exception("Could not save the latest user state to Supabase.")
+        st.session_state.persistence_error = str(error)
+        return False
+
+
+def _restore_inventory_manager(saved_inventory):
+    """Rebuild InventoryManager from a saved list of ingredient dictionaries."""
+    service = st.session_state.get("detection_service")
+    if service is None:
+        st.session_state.inventory = saved_inventory or []
+        return
+
+    manager = service.inventory_manager
+    manager.clear_inventory()
+    add_ingredient = manager.add_ingredient
+
+    try:
+        parameters = inspect.signature(add_ingredient).parameters
+    except (TypeError, ValueError):
+        parameters = {}
+
+    for entry in saved_inventory or []:
+        if not isinstance(entry, dict):
+            continue
+
+        name = (
+            entry.get("canonical_name")
+            or entry.get("name")
+            or entry.get("ingredient")
+            or entry.get("ingredient_name")
+        )
+        if not name:
+            continue
+
+        kwargs = {"ingredient": name}
+        quantity = entry.get("quantity", entry.get("amount"))
+        unit = entry.get("unit") or entry.get("measurement_unit")
+        if quantity is not None:
+            kwargs["quantity"] = quantity
+        if unit:
+            kwargs["unit"] = unit
+
+        expiry_value = entry.get("expiry_date")
+        if expiry_value and "expiry_date" in parameters:
+            try:
+                kwargs["expiry_date"] = (
+                    date.fromisoformat(str(expiry_value)[:10])
+                )
+            except ValueError:
+                kwargs["expiry_date"] = expiry_value
+        elif expiry_value and "expiration_date" in parameters:
+            try:
+                kwargs["expiration_date"] = (
+                    date.fromisoformat(str(expiry_value)[:10])
+                )
+            except ValueError:
+                kwargs["expiration_date"] = expiry_value
+
+        try:
+            add_ingredient(**kwargs)
+        except TypeError:
+            # Some existing InventoryManager versions may not accept an expiry field.
+            kwargs.pop("expiry_date", None)
+            kwargs.pop("expiration_date", None)
+            try:
+                add_ingredient(**kwargs)
+            except Exception:
+                logger.exception("Could not restore inventory item: %s", name)
+        except Exception:
+            logger.exception("Could not restore inventory item: %s", name)
+
+    manager_inventory = manager.get_inventory_details()
+    st.session_state.inventory = (
+        manager_inventory if manager_inventory else (saved_inventory or [])
+    )
+
+
+def load_latest_user_state():
+    """Load the latest saved app state once after authentication."""
+    if st.session_state.get("supabase_data_loaded"):
+        return
+
+    client = get_supabase_client()
+    user_id = st.session_state.get("supabase_user_id")
+    if client is None or not user_id:
+        return
+
+    try:
+        response = (
+            client.table("user_app_data")
+            .select("app_state")
+            .eq("user_id", user_id)
+            .limit(1)
+            .execute()
+        )
+        rows = response.data or []
+        if rows:
+            app_state = rows[0].get("app_state") or {}
+            if not isinstance(app_state, dict):
+                app_state = {}
+
+            saved_inventory = app_state.get("inventory", []) or []
+            st.session_state.input_method = app_state.get("input_method")
+            st.session_state.inventory_confirmed = bool(
+                app_state.get("inventory_confirmed", bool(saved_inventory))
+            )
+            st.session_state.inventory_input_metadata = (
+                app_state.get("inventory_input") or {}
+            )
+            st.session_state.food_preferences_confirmed = bool(
+                app_state.get("food_preferences_confirmed", False)
+            )
+            st.session_state.food_preferences_profile = (
+                app_state.get("food_preferences_profile") or {}
+            )
+            st.session_state.meal_plan_result = (
+                app_state.get("meal_plan_result") or None
+            )
+            st.session_state.grocery_result = (
+                app_state.get("grocery_result") or None
+            )
+            _restore_inventory_manager(saved_inventory)
+        else:
+            st.session_state.inventory = []
+
+        st.session_state.supabase_data_loaded = True
+        st.session_state.database_restore_error = None
+    except Exception as error:
+        logger.exception("Could not load saved user state from Supabase.")
+        st.session_state.database_restore_error = str(error)
+        st.session_state.supabase_data_loaded = True
+
+
+def save_planning_session(meal_plan_result):
+    """Insert one immutable history row for each generated meal plan."""
+    client = get_supabase_client()
+    user_id = st.session_state.get("supabase_user_id")
+    if client is None or not user_id:
+        st.session_state.persistence_error = "No authenticated Supabase user."
+        return False
+
+    input_metadata = st.session_state.get("inventory_input_metadata") or {}
+    if not isinstance(input_metadata, dict):
+        input_metadata = {"details": input_metadata}
+    input_metadata = dict(input_metadata)
+    input_metadata["method"] = (
+        st.session_state.get("input_method") or input_metadata.get("method")
+    )
+    input_metadata["food_preferences"] = _json_safe(
+        st.session_state.get("food_preferences_profile", {})
+    )
+
+    try:
+        response = client.table("planning_sessions").insert(
+            {
+                "user_id": user_id,
+                "inventory_input": _json_safe(input_metadata),
+                "inventory_items": _json_safe(
+                    st.session_state.get("inventory", [])
+                ),
+                "meal_plan": _json_safe(meal_plan_result or {}),
+                "grocery_list": _json_safe(
+                    st.session_state.get("grocery_result") or {}
+                ),
+            }
+        ).execute()
+
+        inserted = response.data or []
+        if inserted:
+            st.session_state.latest_planning_session_id = inserted[0].get("id")
+
+        if not save_latest_user_state():
+            return False
+        st.session_state.persistence_error = None
+        return True
+    except Exception as error:
+        logger.exception("Could not save planning history to Supabase.")
+        st.session_state.persistence_error = str(error)
+        return False
+
+
+def fetch_planning_history(limit=25):
+    """Return recent planning sessions belonging to the current user."""
+    client = get_supabase_client()
+    user_id = st.session_state.get("supabase_user_id")
+    if client is None or not user_id:
+        return []
+
+    response = (
+        client.table("planning_sessions")
+        .select(
+            "id, inventory_input, inventory_items, meal_plan, "
+            "grocery_list, created_at"
+        )
+        .eq("user_id", user_id)
+        .order("created_at", desc=True)
+        .limit(limit)
+        .execute()
+    )
+    return response.data or []
+
+
+def restore_planning_session(record):
+    """Restore one saved planning session into the active Streamlit workspace."""
+    input_metadata = record.get("inventory_input") or {}
+    if not isinstance(input_metadata, dict):
+        input_metadata = {}
+
+    saved_inventory = record.get("inventory_items") or []
+    st.session_state.inventory_input_metadata = input_metadata
+    st.session_state.input_method = input_metadata.get("method")
+    st.session_state.inventory_confirmed = bool(saved_inventory)
+    st.session_state.food_preferences_profile = (
+        input_metadata.get("food_preferences") or {}
+    )
+    st.session_state.food_preferences_confirmed = bool(
+        st.session_state.food_preferences_profile
+    )
+    st.session_state.meal_plan_result = record.get("meal_plan") or None
+    st.session_state.grocery_result = record.get("grocery_list") or None
+    st.session_state.detection_result = None
+    st.session_state.detection_saved = (
+        st.session_state.input_method == "photo"
+    )
+    _restore_inventory_manager(saved_inventory)
+    save_latest_user_state()
+
+
+# Authentication is required because both database tables use user-scoped RLS.
+render_authentication_gate()
 
 
 def sync_inventory_from_manager():
@@ -287,6 +842,11 @@ except Exception as exc:
     )
 
 
+# Restore the signed-in user's latest inventory and results after the
+# InventoryManager has been initialized.
+load_latest_user_state()
+
+
 # ============================================================
 # MANUAL INGREDIENT QUANTITY OPTIONS
 # ============================================================
@@ -321,6 +881,8 @@ def reset_inventory():
     st.session_state.grocery_result = None
 
     st.session_state.detection_session_id += 1
+    st.session_state.inventory_input_metadata = {}
+    save_latest_user_state()
 
 
 # ============================================================
@@ -1221,6 +1783,9 @@ def generate_meal_plan(
     st.session_state.meal_plan_result = result
     st.session_state.grocery_result = result.get("grocery")
 
+    # Keep the latest state and add an immutable history record for this plan.
+    save_planning_session(result)
+
     return result
 
 
@@ -1340,11 +1905,17 @@ st.sidebar.divider()
 
 page = st.sidebar.radio(
     "WORKSPACE",
-    ["Home", "My Inventory", "Meal Planner", "Grocery List"],
+    ["Home", "My Inventory", "Meal Planner", "Grocery List", "My History"],
     label_visibility="visible",
     key="main_navigation",
 )
 
+st.sidebar.caption(
+    "Signed in as " + (st.session_state.get("supabase_user_email") or "user")
+)
+if st.sidebar.button("Sign out", use_container_width=True):
+    _clear_authenticated_session()
+    st.rerun()
 
 st.sidebar.divider()
 st.sidebar.caption("YOUR PLANNING SPACE")
@@ -2129,6 +2700,7 @@ elif page == "Meal Planner":
 
                     st.session_state.food_preferences_profile = new_profile
                     st.session_state.food_preferences_confirmed = True
+                    save_latest_user_state()
                     st.rerun()
 
     if not st.session_state.food_preferences_confirmed:
@@ -2219,6 +2791,17 @@ elif page == "Meal Planner":
 
                     # Give every analysis a new set of checkbox keys.
                     st.session_state.detection_session_id += 1
+                    st.session_state.inventory_input_metadata = {
+                        "method": "photo",
+                        "uploaded_files": [
+                            {
+                                "name": uploaded_file.name,
+                                "size_bytes": uploaded_file.size,
+                                "content_type": uploaded_file.type,
+                            }
+                            for uploaded_file in uploaded_files
+                        ],
+                    }
 
                     st.success(
                         "Image analysis completed. Review the results below."
@@ -2570,6 +3153,24 @@ elif page == "Meal Planner":
 
                             st.session_state.meal_plan_result = None
                             st.session_state.grocery_result = None
+                            photo_metadata = (
+                                st.session_state.inventory_input_metadata or {}
+                            )
+                            photo_metadata["recognized_ingredients"] = _json_safe(
+                                detection_result.get("recognized", [])
+                            )
+                            photo_metadata["confirmed_ingredients"] = _json_safe(
+                                confirmed_ingredients
+                            )
+                            st.session_state.inventory_input_metadata = photo_metadata
+                            photo_state_saved = save_latest_user_state()
+
+                            if not photo_state_saved:
+                                st.warning(
+                                    "The confirmed ingredients were added in this "
+                                    "session, but could not be saved to your account: "
+                                    + str(st.session_state.persistence_error)
+                                )
 
                             if save_result.get("added"):
 
@@ -2826,6 +3427,18 @@ elif page == "Meal Planner":
                     )
                     st.session_state.meal_plan_result = None
                     st.session_state.grocery_result = None
+                    st.session_state.inventory_input_metadata = {
+                        "method": "text",
+                        "raw_text": ingredient_text.strip(),
+                        "submitted_entries": _json_safe(manual_entries),
+                    }
+                    manual_state_saved = save_latest_user_state()
+                    if not manual_state_saved:
+                        st.warning(
+                            "Your ingredients were added in this session, but "
+                            "could not be saved to your account: "
+                            + str(st.session_state.persistence_error)
+                        )
 
                     if added:
                         st.success(
@@ -2904,6 +3517,14 @@ elif page == "Meal Planner":
                 st.success(
                     "Your weekly meal plan and grocery list are ready."
                 )
+                if st.session_state.persistence_error:
+                    st.warning(
+                        "The plan was generated in this session, but it could "
+                        "not be saved to your account: "
+                        + st.session_state.persistence_error
+                    )
+                else:
+                    st.caption("Your meal plan was saved to your account history.")
 
             except Exception as error:
 
@@ -3338,3 +3959,70 @@ elif page == "Grocery List":
                 "Generate a new meal plan to calculate your missing "
                 "ingredients again."
             )
+
+# ============================================================
+# MY HISTORY PAGE
+# ============================================================
+
+elif page == "My History":
+
+    st.markdown(
+        '<div class="section-label">Your saved plans</div>',
+        unsafe_allow_html=True,
+    )
+    st.header("🕘 My Planning History")
+    st.write(
+        "Review previous inventory submissions, weekly meal plans, "
+        "and their grocery lists."
+    )
+
+    try:
+        history_records = fetch_planning_history(limit=25)
+    except Exception as error:
+        logger.exception("Could not retrieve planning history.")
+        history_records = []
+        st.error(f"Could not load your planning history: {error}")
+
+    if not history_records:
+        st.info(
+            "You do not have saved meal plans yet. Generate a weekly meal "
+            "plan and it will appear here."
+        )
+    else:
+        st.caption(f"Showing {len(history_records)} most recent saved plan(s).")
+
+        for index, record in enumerate(history_records, start=1):
+            created_at = record.get("created_at", "Unknown date")
+            display_date = str(created_at).replace("T", " ")[:19]
+            plan = record.get("meal_plan") or {}
+            summary = plan.get("summary", {}) if isinstance(plan, dict) else {}
+            planned_meals = summary.get("planned_meals", "Not available")
+            input_metadata = record.get("inventory_input") or {}
+            method = (
+                input_metadata.get("method", "unknown")
+                if isinstance(input_metadata, dict)
+                else "unknown"
+            )
+
+            with st.container(border=True):
+                left, right = st.columns([4, 1])
+                with left:
+                    st.markdown(f"**Plan {index} · {display_date}**")
+                    st.caption(
+                        f"Input method: {method} · Planned meals: {planned_meals}"
+                    )
+                    inventory_count = len(record.get("inventory_items") or [])
+                    st.caption(f"Inventory entries saved: {inventory_count}")
+                with right:
+                    if st.button(
+                        "Restore plan",
+                        key=f"restore_planning_session_{record.get('id', index)}",
+                        use_container_width=True,
+                    ):
+                        restore_planning_session(record)
+                        st.session_state.main_navigation = "Meal Planner"
+                        st.rerun()
+
+                with st.expander("Preview saved grocery list"):
+                    st.json(record.get("grocery_list") or {})
+
