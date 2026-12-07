@@ -83,6 +83,7 @@ def initialize_state():
         "food_preferences_confirmed": False,
         "food_preferences_profile": {},
         "supabase_client": None,
+        "supabase_auth_method": None,
         "supabase_user_id": None,
         "supabase_user_email": None,
         "supabase_data_loaded": False,
@@ -180,7 +181,7 @@ def _json_safe(value):
     return str(value)
 
 
-def _set_authenticated_user(response):
+def _set_authenticated_user(response, auth_method="email_password"):
     user = _field(response, "user")
     session = _field(response, "session")
     user_id = _field(user, "id")
@@ -192,6 +193,7 @@ def _set_authenticated_user(response):
         _field(user, "email") or ""
     )
     st.session_state.supabase_data_loaded = False
+    st.session_state.supabase_auth_method = auth_method
     return True
 
 
@@ -208,6 +210,7 @@ def _clear_authenticated_session():
         "supabase_client": None,
         "supabase_user_id": None,
         "supabase_user_email": None,
+        "supabase_auth_method": None,
         "supabase_data_loaded": False,
         "inventory": [],
         "input_method": None,
@@ -256,6 +259,19 @@ def _clear_authenticated_session():
             st.session_state.pop(key, None)
 
 
+def _streamlit_google_id_token():
+    """Return the Google ID token from Streamlit's authenticated OIDC session."""
+    try:
+        if not st.user.is_logged_in:
+            return None
+        tokens = st.user.tokens
+        if isinstance(tokens, dict):
+            return tokens.get("id")
+        return getattr(tokens, "id", None)
+    except Exception:
+        return None
+
+
 def render_authentication_gate():
     """Require a Supabase-authenticated user before showing private app data."""
     client = get_supabase_client()
@@ -263,7 +279,7 @@ def render_authentication_gate():
     if create_client is None:
         st.error(
             "The Supabase Python package is missing. Add "
-            "`supabase>=2.0.0,<3.0.0` to requirements.txt and install it."
+            "`supabase==2.34.1` to requirements.txt and install it."
         )
         st.stop()
 
@@ -273,6 +289,34 @@ def render_authentication_gate():
             "and publishable (or legacy anon) key in .streamlit/secrets.toml."
         )
         st.stop()
+
+    # Streamlit completes Google's OIDC redirect and keeps the identity in
+    # its signed browser cookie. Exchange the ID token for a Supabase session
+    # so the existing Supabase RLS policies continue to protect database rows.
+    if not st.session_state.get("supabase_user_id"):
+        google_id_token = _streamlit_google_id_token()
+        if google_id_token:
+            try:
+                response = client.auth.sign_in_with_id_token(
+                    {
+                        "provider": "google",
+                        "token": google_id_token,
+                    }
+                )
+                if _set_authenticated_user(response, auth_method="google"):
+                    st.rerun()
+                st.error(
+                    "Google identity was recognized, but Supabase did not "
+                    "return an authenticated session."
+                )
+            except Exception as error:
+                logger.exception("Supabase Google ID-token sign-in failed.")
+                st.error(
+                    "Google sign-in could not be exchanged for a Supabase "
+                    "session. Check that the Google provider is enabled in "
+                    "Supabase and that the Google Client ID matches. "
+                    f"Details: {error}"
+                )
 
     if st.session_state.get("supabase_user_id"):
         return
@@ -287,6 +331,28 @@ def render_authentication_gate():
     sign_in_tab, sign_up_tab = st.tabs(["Sign in", "Create account"])
 
     with sign_in_tab:
+        if hasattr(st, "login"):
+            if st.button(
+                "Continue with Google",
+                use_container_width=True,
+                key="google_sign_in_button",
+            ):
+                try:
+                    st.login("google")
+                except Exception as error:
+                    logger.exception("Could not start Google OIDC login.")
+                    st.error(
+                        "Could not start Google sign-in. Check the [auth.google] "
+                        "configuration in .streamlit/secrets.toml and install "
+                        f"Authlib>=1.3.2. Details: {error}"
+                    )
+        else:
+            st.warning(
+                "Google sign-in requires Streamlit 1.42 or later and "
+                "Authlib 1.3.2 or later. Update the dependencies first."
+            )
+
+        st.caption("Or sign in with your email address")
         with st.form("supabase_sign_in_form"):
             email = st.text_input("Email address", key="auth_sign_in_email")
             password = st.text_input(
@@ -304,7 +370,7 @@ def render_authentication_gate():
                     response = client.auth.sign_in_with_password(
                         {"email": email.strip(), "password": password}
                     )
-                    if _set_authenticated_user(response):
+                    if _set_authenticated_user(response, auth_method="email_password"):
                         st.rerun()
                     st.error(
                         "Supabase did not return an authenticated session. "
@@ -348,7 +414,7 @@ def render_authentication_gate():
                             "password": new_password,
                         }
                     )
-                    if _set_authenticated_user(response):
+                    if _set_authenticated_user(response, auth_method="email_password"):
                         st.success("Account created. You are now signed in.")
                         st.rerun()
                     st.success(
@@ -361,7 +427,8 @@ def render_authentication_gate():
 
     st.caption(
         "Your password is sent to Supabase Authentication; it is not stored "
-        "in the application database."
+        "in the application database. Google sign-in uses Streamlit OIDC "
+        "and exchanges the verified Google ID token for a Supabase session."
     )
     st.stop()
 
@@ -1914,8 +1981,13 @@ st.sidebar.caption(
     "Signed in as " + (st.session_state.get("supabase_user_email") or "user")
 )
 if st.sidebar.button("Sign out", use_container_width=True):
+    auth_method = st.session_state.get("supabase_auth_method")
     _clear_authenticated_session()
-    st.rerun()
+    if auth_method == "google":
+        # Clear Streamlit's signed OIDC cookie as well as the Supabase session.
+        st.logout()
+    else:
+        st.rerun()
 
 st.sidebar.divider()
 st.sidebar.caption("YOUR PLANNING SPACE")
