@@ -12,3 +12,4 @@ ultralytics
 pillow
 reportlab
 supabase==2.34.1
+Authlib==1.9.11
