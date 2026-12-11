@@ -319,9 +319,9 @@ def render_authentication_gate():
     if not st.session_state.get("supabase_user_id"):
         google_id_token = _streamlit_google_id_token()
         if google_id_token:
-            logger.info(
-                "Google ID token diagnostic claims: %s",
-                _inspect_google_id_token(google_id_token),
+            logger.warning(
+            "Google ID token diagnostic claims: %s",
+            _inspect_google_id_token(google_id_token),
             )
             try:
                 response = client.auth.sign_in_with_id_token(
