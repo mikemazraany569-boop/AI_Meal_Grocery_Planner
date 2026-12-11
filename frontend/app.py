@@ -1,9 +1,11 @@
 
 import base64
+import json
 import inspect
 import logging
 import re
 import sys
+import time
 from datetime import date, datetime, timezone
 from html import escape
 from io import BytesIO
@@ -272,6 +274,27 @@ def _streamlit_google_id_token():
         return None
 
 
+def _inspect_google_id_token(token):
+    """Decode non-sensitive JWT claims for diagnostics; never log the token."""
+    try:
+        parts = token.split(".")
+        if len(parts) != 3:
+            return {"error": "Token is not a three-part JWT"}
+
+        payload = parts[1]
+        payload += "=" * (-len(payload) % 4)
+        claims = json.loads(base64.urlsafe_b64decode(payload).decode("utf-8"))
+
+        return {
+            "aud": claims.get("aud"),
+            "iss": claims.get("iss"),
+            "exp": claims.get("exp"),
+            "current_time": int(time.time()),
+        }
+    except Exception as error:
+        return {"error": f"{type(error).__name__}: {error}"}
+
+
 def render_authentication_gate():
     """Require a Supabase-authenticated user before showing private app data."""
     client = get_supabase_client()
@@ -296,6 +319,10 @@ def render_authentication_gate():
     if not st.session_state.get("supabase_user_id"):
         google_id_token = _streamlit_google_id_token()
         if google_id_token:
+            logger.info(
+                "Google ID token diagnostic claims: %s",
+                _inspect_google_id_token(google_id_token),
+            )
             try:
                 response = client.auth.sign_in_with_id_token(
                     {
