@@ -319,6 +319,15 @@ def render_authentication_gate():
     if not st.session_state.get("supabase_user_id"):
         google_id_token = _streamlit_google_id_token()
         if google_id_token:
+            claims = _inspect_google_id_token(google_id_token)
+            token_expiry = claims.get("exp")
+            if (isinstance(token_expiry, (int, float))
+                and token_expiry <= time.time()):
+                logger.warning(
+                    "Google ID token expired. Clearing stale Streamlit login."
+                )
+                st.logout()
+                st.stop()
             logger.warning(
             "Google ID token diagnostic claims: %s",
             _inspect_google_id_token(google_id_token),
