@@ -2179,6 +2179,14 @@ if page == "Home":
     # --------------------------------------------------------
     # WORKSPACE CARDS
     # --------------------------------------------------------
+    
+    
+    # --------------------------------------------------------
+    # WORKSPACE CARDS
+    # --------------------------------------------------------
+
+    def navigate_to(page):
+        st.session_state.main_navigation = page
 
     st.markdown(
         '<div class="section-label">Your workspace</div>',
@@ -2201,12 +2209,12 @@ if page == "Home":
             unsafe_allow_html=True,
         )
 
-        if st.button(
+        st.button(
             "Open Inventory",
             use_container_width=True,
-        ):
-            st.session_state.main_navigation = "My Inventory"
-            st.rerun()
+            on_click=navigate_to,
+            args=("My Inventory",),
+        )
 
     with col2:
 
@@ -2220,12 +2228,12 @@ if page == "Home":
             unsafe_allow_html=True,
         )
 
-        if st.button(
+        st.button(
             "Open Meal Planner",
             use_container_width=True,
-        ):
-            st.session_state.main_navigation = "Meal Planner"
-            st.rerun()
+            on_click=navigate_to,
+            args=("Meal Planner",),
+        )
 
     with col3:
 
@@ -2239,14 +2247,15 @@ if page == "Home":
             unsafe_allow_html=True,
         )
 
-        if st.button(
+        st.button(
             "Open Grocery List",
             use_container_width=True,
-        ):
-            st.session_state.main_navigation = "Grocery List"
-            st.rerun()
+            on_click=navigate_to,
+            args=("Grocery List",),
+        )
 
     st.divider()
+
 
     # --------------------------------------------------------
     # PLANNING STATUS
@@ -4071,6 +4080,8 @@ elif page == "Grocery List":
 # ============================================================
 # MY HISTORY PAGE
 # ============================================================
+
+
 
 elif page == "My History":
 
