@@ -4,7 +4,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from PIL import ImageDraw, ImageFont
-
+from src.inventory import folder_processor
+from src.vision.nutrichef_ingredient_detector import NutriChefIngredientDetector
 from src.inventory.folder_processor import FolderProcessor
 from src.vision.ingredient_detector import IngredientDetector
 
@@ -15,10 +16,15 @@ class FolderIngredientDetector:
     def __init__(
         self,
         ingredient_detector=None,
+        nutrichef_detector=None,
         folder_processor=None,
     ):
         self.ingredient_detector = (
             ingredient_detector or IngredientDetector()
+        )
+
+        self.nutrichef_detector = (
+            nutrichef_detector or NutriChefIngredientDetector()
         )
 
         self.folder_processor = (
@@ -91,6 +97,85 @@ class FolderIngredientDetector:
             )
 
         return image
+
+    @staticmethod
+    def _calculate_iou(box_a, box_b):
+        """Calculate intersection over union for two boxes."""
+
+        ax1, ay1, ax2, ay2 = box_a
+        bx1, by1, bx2, by2 = box_b
+
+        x1 = max(ax1, bx1)
+        y1 = max(ay1, by1)
+        x2 = min(ax2, bx2)
+        y2 = min(ay2, by2)
+
+        intersection = (
+            max(0, x2 - x1) * max(0, y2 - y1)
+        )
+
+        area_a = max(0, ax2 - ax1) * max(0, ay2 - ay1)
+        area_b = max(0, bx2 - bx1) * max(0, by2 - by1)
+
+        union = area_a + area_b - intersection
+
+        return intersection / union if union > 0 else 0
+
+    @classmethod
+    def _merge_detections(cls, detections):
+        """Merge overlapping detections of the same label."""
+
+        detections = sorted(
+            detections,
+            key=lambda item: item["confidence"],
+            reverse=True,
+        )
+
+        merged = []
+
+        for detection in detections:
+
+            label = detection["label"].strip().lower().replace("_", " ")
+
+            duplicate = None
+
+            for existing in merged:
+
+                existing_label = (
+                    existing["label"]
+                    .strip()
+                    .lower()
+                    .replace("_", " ")
+                )
+
+                if (
+                    label == existing_label
+                    and cls._calculate_iou(
+                        detection["box"],
+                        existing["box"],
+                    ) >= 0.7
+                ):
+                    duplicate = existing
+                    break
+
+            if duplicate is None:
+
+                item = dict(detection)
+
+                item["model_sources"] = [
+                    detection["model"]
+                ]
+
+                merged.append(item)
+
+            else:
+
+                if detection["model"] not in duplicate["model_sources"]:
+                    duplicate["model_sources"].append(
+                        detection["model"]
+                    )
+
+        return merged
     
     def process(self, uploaded_files, confidence=0.7):
 
@@ -133,9 +218,31 @@ class FolderIngredientDetector:
 
                 image.save(temporary_path)
 
-                detections = self.ingredient_detector.detect(
-                    temporary_path,
-                    confidence=confidence,
+                                # Model 1: YOLO26n
+                yolo_detections = (
+                    self.ingredient_detector.detect(
+                        temporary_path,
+                        confidence=confidence,
+                    )
+                )
+
+                for detection in yolo_detections:
+                    detection["model"] = "YOLO26n"
+
+                # Model 2: NutriChef ONNX
+                nutrichef_detections = (
+                    self.nutrichef_detector.detect(
+                        temporary_path,
+                        confidence=confidence,
+                    )
+                )
+
+                for detection in nutrichef_detections:
+                    detection["model"] = "NutriChef"
+
+                # Combine and remove overlapping duplicates.
+                detections = self._merge_detections(
+                    yolo_detections + nutrichef_detections
                 )
 
                 # Annotate the original image.
@@ -160,6 +267,10 @@ class FolderIngredientDetector:
                         "filename": original_filename,
                         "confidence": detection["confidence"],
                         "box": detection["box"],
+                        "model_sources": detection.get(
+                            "model_sources",
+                            [detection.get("model", "Unknown")],
+                        ),
                     })
 
         ingredients = []

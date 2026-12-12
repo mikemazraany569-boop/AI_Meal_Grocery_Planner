@@ -25,7 +25,7 @@ class DetectionInventoryService:
             inventory_manager or InventoryManager()
         )
 
-    def detect_and_map(self, uploaded_files, confidence=0.25):
+    def detect_and_map(self, uploaded_files, confidence=0.7):
         """Detect ingredients and prepare them for user review."""
 
         folder_result = self.folder_detector.process(

@@ -27,7 +27,10 @@ class DetectionMapper:
                 "detected_label": label.strip(),
                 "ingredient_id": None,
                 "canonical_name": None,
-                "confidence": detection.get("confidence"),
+                "confidence": (
+                detection.get("confidence")
+                if detection.get("confidence") is not None
+                else detection.get("max_confidence")),
                 "recognized": False,
             }
 
@@ -35,7 +38,10 @@ class DetectionMapper:
             "detected_label": label.strip(),
             "ingredient_id": normalized["id"],
             "canonical_name": normalized["canonical_name"],
-            "confidence": detection.get("confidence"),
+            "confidence": (
+            detection.get("confidence")
+            if detection.get("confidence") is not None
+            else detection.get("max_confidence")),
             "recognized": True,
         }
 
