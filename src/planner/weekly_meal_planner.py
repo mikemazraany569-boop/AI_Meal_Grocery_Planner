@@ -1,4 +1,5 @@
 import re
+import random
 from src.planner.grocery_generator import GroceryGenerator
 
 
@@ -621,7 +622,7 @@ class WeeklyMealPlanner:
 
         total_meals = days * meals_per_day
         if top_k is None:
-            top_k = max(total_meals * 3, total_meals)
+            top_k = max(20, total_meals)
         else:
             self._validate_positive_integer(top_k, "top_k")
 
@@ -639,9 +640,17 @@ class WeeklyMealPlanner:
             self._filter_candidates(candidates, preferences)
         )
 
-        selected_candidates = eligible_candidates[:total_meals]
-        weekly_plan = self._assign_meals(selected_candidates, days, meals_per_day)
-        selected_recipes = [candidate["recipe"] for candidate in selected_candidates]
+        # Keep the highest-ranked eligible recipes as the candidate pool.
+        candidate_pool = eligible_candidates[:top_k]
+
+        # Randomly select recipes without repetition within the weekly plan.
+        selection_count = min(total_meals, len(candidate_pool))
+
+        selected_candidates = random.sample(candidate_pool,k=selection_count)
+
+        weekly_plan = self._assign_meals(selected_candidates,days,meals_per_day)
+
+        selected_recipes = [candidate["recipe"]for candidate in selected_candidates]
 
         selected_dietary_preferences = preferences.get("dietary_preferences", [])
         if not isinstance(selected_dietary_preferences, (list, tuple, set)):
