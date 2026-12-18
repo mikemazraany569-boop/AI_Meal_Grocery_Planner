@@ -472,17 +472,19 @@
       }
     },
     {
-      "id": "ING031",
-      "names": {
-        "en": [
-          "chili pepper",
-          "red chili pepper",
-          "red chilli pepper"
-        ],
-        "ar": [],
-        "fr": []
-      }
-    },
+  "id": "ING031",
+  "names": {
+    "en": [
+      "chili pepper",
+      "red chili pepper",
+      "red chilli pepper",
+      "chilli",
+      "chili"
+    ],
+    "ar": [],
+    "fr": []
+  }
+},
     {
       "id": "ING032",
       "names": {
@@ -1320,6 +1322,45 @@
     "en": ["orange", "oranges", "fresh orange", "whole orange"],
     "ar": ["برتقال", "برتقالة"],
     "fr": ["orange", "oranges"]
+  }
+},
+{
+  "id": "ING105",
+  "names": {
+    "en": [
+      "bell pepper",
+      "bell peppers",
+      "sweet bell pepper",
+      "sweet bell peppers"
+    ],
+    "ar": [
+      "فليفلة"
+    ],
+    "fr": [
+      "poivron",
+      "poivrons"
+    ]
+  }
+},
+{
+  "id": "ING106",
+  "names": {
+    "en": [
+      "egg",
+      "eggs",
+      "chicken egg",
+      "chicken eggs"
+    ],
+    "ar": [
+      "بيض",
+      "بيضة"
+    ],
+    "fr": [
+      "œuf",
+      "œufs",
+      "oeuf",
+      "oeufs"
+    ]
   }
 }
   ]
