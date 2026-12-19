@@ -4,43 +4,54 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from PIL import ImageDraw, ImageFont
-from src.inventory import folder_processor
-from src.vision.nutrichef_ingredient_detector import NutriChefIngredientDetector
+
 from src.inventory.folder_processor import FolderProcessor
 from src.vision.ingredient_detector import IngredientDetector
+from src.vision.nutrichef_ingredient_detector import (
+    NutriChefIngredientDetector,
+)
 from src.vision.convnext_ingredient_detector import (
     ConvNeXtIngredientDetector,
 )
 
+
 class FolderIngredientDetector:
-    """Detect ingredients and annotate images with confidence scores."""
+    """Detect ingredients using YOLO26n, NutriChef, and optional ConvNeXt."""
 
     def __init__(
-    self,
-    ingredient_detector=None,
-    nutrichef_detector=None,
-    convnext_detector=None,
-    folder_processor=None,
+        self,
+        ingredient_detector=None,
+        nutrichef_detector=None,
+        convnext_detector=None,
+        folder_processor=None,
     ):
-      self.ingredient_detector = (
-        ingredient_detector or IngredientDetector()
-    )
+        self.ingredient_detector = (
+            ingredient_detector or IngredientDetector()
+        )
 
-      self.nutrichef_detector = (
-        nutrichef_detector or NutriChefIngredientDetector()
-    )
+        self.nutrichef_detector = (
+            nutrichef_detector or NutriChefIngredientDetector()
+        )
 
-      self.convnext_detector = (
-        convnext_detector or ConvNeXtIngredientDetector()
-    )
+        # ConvNeXt is optional because its checkpoint may not
+        # be available in Streamlit Cloud.
+        try:
+            self.convnext_detector = (
+                convnext_detector or ConvNeXtIngredientDetector()
+            )
+            print("ConvNeXt loaded successfully.")
 
-      self.folder_processor = (
-        folder_processor or FolderProcessor()
-    )
+        except Exception as error:
+            self.convnext_detector = None
+            print(f"ConvNeXt unavailable: {error}")
+
+        self.folder_processor = (
+            folder_processor or FolderProcessor()
+        )
 
     @staticmethod
     def _annotate_image(image, detections):
-        """Draw bounding boxes and confidence scores on an image."""
+        """Draw bounding boxes and confidence scores."""
 
         draw = ImageDraw.Draw(image)
 
@@ -67,14 +78,12 @@ class FolderIngredientDetector:
             else:
                 color = "red"
 
-            # Draw bounding box
             draw.rectangle(
                 (x1, y1, x2, y2),
                 outline=color,
                 width=3,
             )
 
-            # Prepare confidence label
             text = f"{label} {confidence * 100:.1f}%"
 
             text_bbox = draw.textbbox((0, 0), text, font=font)
@@ -84,7 +93,6 @@ class FolderIngredientDetector:
             label_x = x1
             label_y = max(0, y1 - text_height - 8)
 
-            # Draw label background
             draw.rectangle(
                 (
                     label_x,
@@ -95,7 +103,6 @@ class FolderIngredientDetector:
                 fill=color,
             )
 
-            # Draw label text
             draw.text(
                 (label_x + 4, label_y + 3),
                 text,
@@ -107,7 +114,7 @@ class FolderIngredientDetector:
 
     @staticmethod
     def _calculate_iou(box_a, box_b):
-        """Calculate intersection over union for two boxes."""
+        """Calculate intersection over union."""
 
         ax1, ay1, ax2, ay2 = box_a
         bx1, by1, bx2, by2 = box_b
@@ -141,13 +148,16 @@ class FolderIngredientDetector:
         merged = []
 
         for detection in detections:
-
-            label = detection["label"].strip().lower().replace("_", " ")
+            label = (
+                detection["label"]
+                .strip()
+                .lower()
+                .replace("_", " ")
+            )
 
             duplicate = None
 
             for existing in merged:
-
                 existing_label = (
                     existing["label"]
                     .strip()
@@ -166,25 +176,21 @@ class FolderIngredientDetector:
                     break
 
             if duplicate is None:
-
                 item = dict(detection)
-
                 item["model_sources"] = [
                     detection["model"]
                 ]
-
                 merged.append(item)
 
-            else:
-
-                if detection["model"] not in duplicate["model_sources"]:
-                    duplicate["model_sources"].append(
-                        detection["model"]
-                    )
+            elif detection["model"] not in duplicate["model_sources"]:
+                duplicate["model_sources"].append(
+                    detection["model"]
+                )
 
         return merged
-    
+
     def process(self, uploaded_files, confidence=0.7):
+        """Process uploaded images using available detection models."""
 
         if (
             isinstance(confidence, bool)
@@ -204,7 +210,6 @@ class FolderIngredientDetector:
         aggregated = defaultdict(list)
 
         with TemporaryDirectory() as temp_dir:
-
             temp_dir = Path(temp_dir)
 
             for index, image_data in enumerate(
@@ -221,11 +226,15 @@ class FolderIngredientDetector:
                     temp_dir / f"image_{index}{suffix}"
                 )
 
-                image = image_data["image"].convert("RGB").copy()
+                image = (
+                    image_data["image"]
+                    .convert("RGB")
+                    .copy()
+                )
 
                 image.save(temporary_path)
 
-                                # Model 1: YOLO26n
+                # Model 1: YOLO26n
                 yolo_detections = (
                     self.ingredient_detector.detect(
                         temporary_path,
@@ -247,12 +256,25 @@ class FolderIngredientDetector:
                 for detection in nutrichef_detections:
                     detection["model"] = "NutriChef"
 
-                # Combine and remove overlapping duplicates.
+                # Merge object detections only.
                 detections = self._merge_detections(
                     yolo_detections + nutrichef_detections
                 )
 
-                # Annotate the original image.
+                # Model 3: ConvNeXt-Tiny (optional).
+                # These predictions have no bounding boxes,
+                # so keep them separate.
+                classifier_predictions = []
+
+                if self.convnext_detector is not None:
+                    classifier_predictions = (
+                        self.convnext_detector.detect(
+                            temporary_path,
+                            confidence=confidence,
+                        )
+                    )
+
+                # Annotate object detections only.
                 annotated_image = self._annotate_image(
                     image,
                     detections,
@@ -261,13 +283,13 @@ class FolderIngredientDetector:
                 per_image.append({
                     "filename": original_filename,
                     "detections": detections,
+                    "classifier_predictions": classifier_predictions,
                     "detection_count": len(detections),
                     "annotated_image": annotated_image,
                 })
 
-                # Aggregate detections across images.
+                # Aggregate bounding-box detections.
                 for detection in detections:
-
                     label = detection["label"]
 
                     aggregated[label].append({
@@ -283,7 +305,6 @@ class FolderIngredientDetector:
         ingredients = []
 
         for label, observations in aggregated.items():
-
             scores = [
                 item["confidence"]
                 for item in observations
