@@ -70,7 +70,17 @@ credentials.json
 *.onnx
 *.model
 
-models/
+# Ignore model files and large checkpoints
+models/*
+!models/__init__.py
+!models/ingredient_detection/
+models/ingredient_detection/*
+!models/ingredient_detection/__init__.py
+!models/ingredient_detection/convnext_food_clf/
+models/ingredient_detection/convnext_food_clf/*
+!models/ingredient_detection/convnext_food_clf/__init__.py
+!models/ingredient_detection/convnext_food_clf/model.py
+!models/ingredient_detection/convnext_food_clf/inference.py
 model_cache/
 checkpoints/
 
