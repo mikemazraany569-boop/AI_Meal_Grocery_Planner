@@ -1362,6 +1362,206 @@
       "oeufs"
     ]
   }
+},
+{
+  "id": "ING107",
+  "names": {
+    "en": ["watermelon", "watermelons"],
+    "ar": ["بطيخ", "حبحب"],
+    "fr": ["pastèque", "pastèques"]
+  }
+},
+{
+  "id": "ING108",
+  "names": {
+    "en": ["melon", "melons", "cantaloupe", "honeydew"],
+    "ar": ["شمام", "قاقون"],
+    "fr": ["melon", "cantaloup"]
+  }
+},
+{
+  "id": "ING109",
+  "names": {
+    "en": ["almond", "almonds"],
+    "ar": ["لوز"],
+    "fr": ["amande", "amandes"]
+  }
+},
+{
+  "id": "ING110",
+  "names": {
+    "en": ["asparagus"],
+    "ar": ["هليون"],
+    "fr": ["asperge", "asperges"]
+  }
+},
+{
+  "id": "ING111",
+  "names": {
+    "en": ["avocado", "avocados"],
+    "ar": ["أفوكادو"],
+    "fr": ["avocat", "avocats"]
+  }
+},
+{
+  "id": "ING112",
+  "names": {
+    "en": ["broccoli"],
+    "ar": ["بروكلي"],
+    "fr": ["brocoli"]
+  }
+},
+{
+  "id": "ING113",
+  "names": {
+    "en": ["cashew", "cashews"],
+    "ar": ["كاجو"],
+    "fr": ["noix de cajou"]
+  }
+},
+{
+  "id": "ING114",
+  "names": {
+    "en": ["cauliflower"],
+    "ar": ["قرنبيط"],
+    "fr": ["chou-fleur"]
+  }
+},
+{
+  "id": "ING115",
+  "names": {
+    "en": ["celery", "celery stick", "celery sticks", "celery stalk", "celery stalks"],
+    "ar": ["كرفس"],
+    "fr": ["céleri", "branche de céleri"]
+  }
+},
+{
+  "id": "ING116",
+  "names": {
+    "en": ["corn", "sweet corn", "corn kernels"],
+    "ar": ["ذرة"],
+    "fr": ["maïs", "maïs doux"]
+  }
+},
+{
+  "id": "ING117",
+  "names": {
+    "en": ["crab", "crabs"],
+    "ar": ["سلطعون"],
+    "fr": ["crabe", "crabes"]
+  }
+},
+{
+  "id": "ING118",
+  "names": {
+    "en": ["date", "dates", "date fruit"],
+    "ar": ["تمر"],
+    "fr": ["datte", "dattes"]
+  }
+},
+{
+  "id": "ING119",
+  "names": {
+    "en": ["fish", "fresh fish", "whole fish"],
+    "ar": ["سمك"],
+    "fr": ["poisson", "poissons"]
+  }
+},
+{
+  "id": "ING120",
+  "names": {
+    "en": ["ginger", "fresh ginger", "ginger root"],
+    "ar": ["زنجبيل"],
+    "fr": ["gingembre"]
+  }
+},
+{
+  "id": "ING121",
+  "names": {
+    "en": ["kiwi", "kiwis", "kiwifruit"],
+    "ar": ["كيوي"],
+    "fr": ["kiwi", "kiwis"]
+  }
+},
+{
+  "id": "ING122",
+  "names": {
+    "en": ["mango", "mangoes", "mangos"],
+    "ar": ["مانجو"],
+    "fr": ["mangue", "mangues"]
+  }
+},
+{
+  "id": "ING123",
+  "names": {
+    "en": ["mushroom", "mushrooms", "fresh mushrooms"],
+    "ar": ["فطر"],
+    "fr": ["champignon", "champignons"]
+  }
+},
+{
+  "id": "ING124",
+  "names": {
+    "en": ["olive", "olives", "black olives", "green olives"],
+    "ar": ["زيتون"],
+    "fr": ["olive", "olives"]
+  }
+},
+{
+  "id": "ING125",
+  "names": {
+    "en": ["peanut", "peanuts", "groundnut", "groundnuts"],
+    "ar": ["فول سوداني"],
+    "fr": ["cacahuète", "cacahuètes", "arachide", "arachides"]
+  }
+},
+{
+  "id": "ING126",
+  "names": {
+    "en": ["pear", "pears"],
+    "ar": ["إجاص", "كمثرى"],
+    "fr": ["poire", "poires"]
+  }
+},
+{
+  "id": "ING127",
+  "names": {
+    "en": ["peach", "peaches"],
+    "ar": ["خوخ"],
+    "fr": ["pêche", "pêches"]
+  }
+},
+{
+  "id": "ING128",
+  "names": {
+    "en": ["pineapple", "pineapples"],
+    "ar": ["أناناس"],
+    "fr": ["ananas"]
+  }
+},
+{
+  "id": "ING129",
+  "names": {
+    "en": ["pumpkin", "pumpkins"],
+    "ar": ["قرع", "يقطين"],
+    "fr": ["citrouille", "courge"]
+  }
+},
+{
+  "id": "ING130",
+  "names": {
+    "en": ["shrimp", "shrimps", "prawn", "prawns"],
+    "ar": ["روبيان", "جمبري"],
+    "fr": ["crevette", "crevettes"]
+  }
+},
+{
+  "id": "ING131",
+  "names": {
+    "en": ["strawberry", "strawberries"],
+    "ar": ["فراولة"],
+    "fr": ["fraise", "fraises"]
+  }
 }
   ]
 }

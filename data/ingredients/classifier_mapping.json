@@ -1,0 +1,306 @@
+{
+  "model": "ConvNeXt-Tiny",
+  "total_classes": 75,
+  "classes": {
+    "almond": {
+      "ingredient_id": "ING109",
+      "status": "matched"
+    },
+    "apple": {
+      "ingredient_id": "ING101",
+      "status": "matched"
+    },
+    "asparagus": {
+      "ingredient_id": "ING110",
+      "status": "matched"
+    },
+    "avocado": {
+      "ingredient_id": "ING111",
+      "status": "matched"
+    },
+    "banana": {
+      "ingredient_id": "ING102",
+      "status": "matched"
+    },
+    "beans": {
+      "ingredient_id": null,
+      "status": "manual_review"
+    },
+    "biscuit": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "bread": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "broccoli": {
+      "ingredient_id": "ING112",
+      "status": "matched"
+    },
+    "cabbage": {
+      "ingredient_id": "ING055",
+      "status": "matched"
+    },
+    "cake": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "carrot": {
+      "ingredient_id": "ING046",
+      "status": "matched"
+    },
+    "cashew": {
+      "ingredient_id": "ING113",
+      "status": "matched"
+    },
+    "cauliflower": {
+      "ingredient_id": "ING114",
+      "status": "matched"
+    },
+    "celery stick": {
+      "ingredient_id": "ING115",
+      "status": "matched"
+    },
+    "cheese butter": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "chicken duck": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "chocolate": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "cilantro mint": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "coffee": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "corn": {
+      "ingredient_id": "ING116",
+      "status": "matched"
+    },
+    "crab": {
+      "ingredient_id": "ING117",
+      "status": "matched"
+    },
+    "cucumber": {
+      "ingredient_id": "ING010",
+      "status": "matched"
+    },
+    "date": {
+      "ingredient_id": "ING118",
+      "status": "matched"
+    },
+    "egg": {
+      "ingredient_id": "ING106",
+      "status": "matched"
+    },
+    "eggplant": {
+      "ingredient_id": "ING011",
+      "status": "matched"
+    },
+    "fish": {
+      "ingredient_id": "ING119",
+      "status": "matched"
+    },
+    "french fries": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "garlic": {
+      "ingredient_id": "ING008",
+      "status": "matched"
+    },
+    "ginger": {
+      "ingredient_id": "ING120",
+      "status": "matched"
+    },
+    "grape": {
+      "ingredient_id": "ING103",
+      "status": "matched"
+    },
+    "ice cream": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "juice": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "kiwi": {
+      "ingredient_id": "ING121",
+      "status": "matched"
+    },
+    "lamb": {
+      "ingredient_id": "ING023",
+      "status": "matched"
+    },
+    "lemon": {
+      "ingredient_id": "ING009",
+      "status": "matched"
+    },
+    "lettuce": {
+      "ingredient_id": "ING035",
+      "status": "matched"
+    },
+    "mango": {
+      "ingredient_id": "ING122",
+      "status": "matched"
+    },
+    "meat": {
+      "ingredient_id": null,
+      "status": "manual_review"
+    },
+    "melon": {
+      "ingredient_id": "ING108",
+      "status": "matched"
+    },
+    "milk": {
+      "ingredient_id": "ING097",
+      "status": "matched"
+    },
+    "mushroom": {
+      "ingredient_id": "ING123",
+      "status": "matched"
+    },
+    "noodle": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "okra": {
+      "ingredient_id": "ING060",
+      "status": "matched"
+    },
+    "olives": {
+      "ingredient_id": "ING124",
+      "status": "matched"
+    },
+    "onion": {
+      "ingredient_id": "ING002",
+      "status": "matched"
+    },
+    "orange": {
+      "ingredient_id": "ING104",
+      "status": "matched"
+    },
+    "pasta": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "peach": {
+      "ingredient_id": "ING127",
+      "status": "matched"
+    },
+    "peanut": {
+      "ingredient_id": "ING125",
+      "status": "matched"
+    },
+    "pear": {
+      "ingredient_id": "ING126",
+      "status": "matched"
+    },
+    "peas": {
+      "ingredient_id": "ING093",
+      "status": "matched"
+    },
+    "pepper": {
+      "ingredient_id": null,
+      "status": "manual_review"
+    },
+    "pineapple": {
+      "ingredient_id": "ING128",
+      "status": "matched"
+    },
+    "pizza": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "pork": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "potato": {
+      "ingredient_id": "ING040",
+      "status": "matched"
+    },
+    "pumpkin": {
+      "ingredient_id": "ING129",
+      "status": "matched"
+    },
+    "rice": {
+      "ingredient_id": "ING006",
+      "status": "matched"
+    },
+    "salad": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "sauce": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "sausage": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "seaweed": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "shellfish": {
+      "ingredient_id": null,
+      "status": "manual_review"
+    },
+    "shrimp": {
+      "ingredient_id": "ING130",
+      "status": "matched"
+    },
+    "soup": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "spring onion": {
+      "ingredient_id": "ING044",
+      "status": "matched"
+    },
+    "sprouts": {
+      "ingredient_id": null,
+      "status": "manual_review"
+    },
+    "steak": {
+      "ingredient_id": null,
+      "status": "manual_review"
+    },
+    "strawberry": {
+      "ingredient_id": "ING131",
+      "status": "matched"
+    },
+    "tea": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "tofu": {
+      "ingredient_id": null,
+      "status": "excluded"
+    },
+    "tomato": {
+      "ingredient_id": "ING001",
+      "status": "matched"
+    },
+    "watermelon": {
+      "ingredient_id": "ING107",
+      "status": "matched"
+    },
+    "wonton dumplings": {
+      "ingredient_id": null,
+      "status": "excluded"
+    }
+  }
+}

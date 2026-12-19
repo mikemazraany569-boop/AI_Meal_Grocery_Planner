@@ -1,0 +1,36 @@
+{
+  "model": "ConvNeXt-Tiny",
+  "excluded_classes": [
+    "biscuit",
+    "bread",
+    "cake",
+    "cheese butter",
+    "chicken duck",
+    "chocolate",
+    "cilantro mint",
+    "coffee",
+    "french fries",
+    "ice cream",
+    "juice",
+    "noodle",
+    "pasta",
+    "pizza",
+    "pork",
+    "salad",
+    "sauce",
+    "sausage",
+    "seaweed",
+    "soup",
+    "tea",
+    "tofu",
+    "wonton dumplings"
+  ],
+  "manual_review_classes": [
+    "beans",
+    "meat",
+    "pepper",
+    "shellfish",
+    "sprouts",
+    "steak"
+  ]
+}
