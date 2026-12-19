@@ -1,44 +1,56 @@
-
 import sys
 from pathlib import Path
 
-ROOT = Path(r"D:\pythonproject\AI_Meal_Grocery_Planner")
-sys.path.insert(0, str(ROOT))
+PROJECT_ROOT = Path(
+    r"D:\pythonproject\AI_Meal_Grocery_Planner"
+)
+
+sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.vision.convnext_ingredient_detector import (
     ConvNeXtIngredientDetector,
 )
 
-# Change this to an existing test image.
-IMAGE_PATH = Path(
-    r"C:\Users\HP\Downloads\archive (1)\train\images\egg_00001.jpg"
+from models.ingredient_detection.convnext_food_clf.inference import (
+    predict_from_path,
 )
 
-if not IMAGE_PATH.is_file():
-    raise FileNotFoundError(
-        f"Test image not found: {IMAGE_PATH}"
-    )
+IMAGE_DIR = Path(
+    r"C:\Users\HP\Downloads\archive (1)\train\images"
+)
 
 detector = ConvNeXtIngredientDetector()
 
-results = detector.detect(
-    IMAGE_PATH,
-    confidence=0.7,
-)
+for ingredient in ["carrot", "lemon", "cucumber", "tomato"]:
 
-print("\nConvNeXt predictions:")
-print("-" * 50)
+    images = sorted(
+        IMAGE_DIR.glob(f"{ingredient}_*.jpg")
+    )[:5]
 
-if not results:
-    print("No mapped ingredients above 0.7 confidence.")
+    print(f"\n{'=' * 50}")
+    print(f"EXPECTED INGREDIENT: {ingredient.upper()}")
+    print(f"{'=' * 50}")
 
-for item in results:
-    print(
-        f"{item['label']:20} "
-        f"{item['confidence']:.4f} "
-        f"{item['ingredient_id']:8} "
-        f"{item['canonical_name']}"
-    )
+    if not images:
+        print("No images found.")
+        continue
 
-print("-" * 50)
-print("Total mapped predictions:", len(results))
+    for image_path in images:
+
+        _, probabilities, _ = predict_from_path(
+            image_path,
+            detector.model,
+            detector.ingredient_list,
+            detector.device,
+            threshold=0.0,
+        )
+
+        top_indices = probabilities.argsort()[-5:][::-1]
+
+        print(f"\nImage: {image_path.name}")
+
+        for index in top_indices:
+            print(
+                f"  {detector.ingredient_list[index]:20s}"
+                f"{float(probabilities[index]):.4f}"
+            )

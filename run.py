@@ -1,53 +1,40 @@
-
 from pathlib import Path
 
-ROOT = Path(r"D:\pythonproject\AI_Meal_Grocery_Planner")
+from src.vision.convnext_ingredient_detector import (
+    ConvNeXtIngredientDetector,
+)
 
-required_files = {
-    "ConvNeXt checkpoint":
-        ROOT / "models/ingredient_detection/checkpoint.pth.tar",
+IMAGE_DIR = Path(
+    r"C:\Users\HP\Downloads\archive (1)\train\images"
+)
 
-    "ConvNeXt model architecture":
-        ROOT / "models/ingredient_detection/convnext_food_clf/model.py",
+detector = ConvNeXtIngredientDetector()
 
-    "ConvNeXt inference":
-        ROOT / "models/ingredient_detection/convnext_food_clf/inference.py",
+for ingredient in ["carrot", "lemon", "cucumber", "tomato"]:
 
-    "Classifier mapping":
-        ROOT / "data/ingredients/classifier_mapping.json",
+    matches = list(
+        IMAGE_DIR.glob(f"{ingredient}_*.jpg")
+    )
 
-    "Excluded classes":
-        ROOT / "data/ingredients/classifier_excluded_classes.json",
+    print(f"\n{ingredient.upper()}")
 
-    "Ingredient dictionary":
-        ROOT / "data/ingredients/ingredients_multilingual.json",
-}
+    if not matches:
+        print("No matching image found.")
+        continue
 
-print("=" * 55)
-print("CONVNEXT FILE VERIFICATION")
-print("=" * 55)
+    predictions = detector.detect(
+        matches[0],
+        confidence=0.7,
+    )
 
-print("Project root:", ROOT)
-print("Project exists:", ROOT.is_dir())
+    if not predictions:
+        print("No prediction above 0.7")
+        continue
 
-all_found = True
-
-for name, path in required_files.items():
-    exists = path.is_file()
-
-    print(f"\n{'FOUND' if exists else 'MISSING'}: {name}")
-    print(" ", path)
-
-    if exists:
-        print("  Size:", round(path.stat().st_size / 1024, 2), "KB")
-    else:
-        all_found = False
-
-print("\n" + "=" * 55)
-
-if all_found:
-    print("SUCCESS: All required files were found.")
-else:
-    print("ERROR: Some files are still missing.")
-
-print("=" * 55)
+    for prediction in predictions:
+        print(
+            prediction["label"],
+            prediction["confidence"],
+            prediction["ingredient_id"],
+            prediction["canonical_name"],
+        )

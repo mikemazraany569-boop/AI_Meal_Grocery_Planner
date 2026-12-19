@@ -8,28 +8,35 @@ from src.inventory import folder_processor
 from src.vision.nutrichef_ingredient_detector import NutriChefIngredientDetector
 from src.inventory.folder_processor import FolderProcessor
 from src.vision.ingredient_detector import IngredientDetector
-
+from src.vision.convnext_ingredient_detector import (
+    ConvNeXtIngredientDetector,
+)
 
 class FolderIngredientDetector:
     """Detect ingredients and annotate images with confidence scores."""
 
     def __init__(
-        self,
-        ingredient_detector=None,
-        nutrichef_detector=None,
-        folder_processor=None,
+    self,
+    ingredient_detector=None,
+    nutrichef_detector=None,
+    convnext_detector=None,
+    folder_processor=None,
     ):
-        self.ingredient_detector = (
-            ingredient_detector or IngredientDetector()
-        )
+      self.ingredient_detector = (
+        ingredient_detector or IngredientDetector()
+    )
 
-        self.nutrichef_detector = (
-            nutrichef_detector or NutriChefIngredientDetector()
-        )
+      self.nutrichef_detector = (
+        nutrichef_detector or NutriChefIngredientDetector()
+    )
 
-        self.folder_processor = (
-            folder_processor or FolderProcessor()
-        )
+      self.convnext_detector = (
+        convnext_detector or ConvNeXtIngredientDetector()
+    )
+
+      self.folder_processor = (
+        folder_processor or FolderProcessor()
+    )
 
     @staticmethod
     def _annotate_image(image, detections):
