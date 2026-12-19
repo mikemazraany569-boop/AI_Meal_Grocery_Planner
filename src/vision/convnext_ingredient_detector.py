@@ -4,11 +4,17 @@ from pathlib import Path
 
 import torch
 
+import sys
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 from models.ingredient_detection.convnext_food_clf.inference import (
     load_model_and_vocab,
     predict_from_path,
 )
-
 
 class ConvNeXtIngredientDetector:
     """Image-level ingredient classification using ConvNeXt-Tiny."""
