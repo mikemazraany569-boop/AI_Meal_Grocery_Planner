@@ -67,6 +67,53 @@ class InventoryManager:
         })
 
         return True
+    
+    def add_product_instance(
+        self,
+        product_name,
+        quantity=1,
+        unit="can",
+        expiry_date=None
+    ):
+        """
+        Add an individual packaged product.
+        Allows multiple products with the same name
+        but different expiry dates.
+        """
+
+        prepared = self._prepare_ingredient(product_name)
+
+        if prepared is None:
+            return False
+
+        if (
+            not isinstance(quantity, (int, float))
+            or isinstance(quantity, bool)
+            or quantity <= 0
+        ):
+            return False
+
+        if not isinstance(unit, str) or not unit.strip():
+            return False
+
+        if expiry_date is not None:
+            if not isinstance(expiry_date, str):
+                return False
+
+            try:
+                date.fromisoformat(expiry_date)
+            except ValueError:
+                return False
+
+        self.ingredients.append({
+            "id": prepared["id"],
+            "name": prepared["name"],
+            "quantity": quantity,
+            "unit": unit.strip().lower(),
+            "expiry_date": expiry_date
+        })
+
+        return True
 
     def remove_ingredient(self, ingredient):
         prepared = self._prepare_ingredient(ingredient)

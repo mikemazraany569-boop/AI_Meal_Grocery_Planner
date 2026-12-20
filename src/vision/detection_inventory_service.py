@@ -49,15 +49,7 @@ class DetectionInventoryService:
 
     def add_confirmed_ingredients(self, confirmed_ingredients):
         """
-        Add user-confirmed recognized detections to inventory.
-
-        Each item must contain:
-            recognized
-            canonical_name
-            confirmed
-            quantity (optional)
-            unit (optional)
-            expiry_date (optional)
+        Add user-confirmed recognized ingredients to inventory.
         """
 
         if not isinstance(confirmed_ingredients, list):
@@ -69,7 +61,6 @@ class DetectionInventoryService:
         rejected = []
 
         for item in confirmed_ingredients:
-
             if not isinstance(item, dict):
                 rejected.append({
                     "item": item,
@@ -118,6 +109,87 @@ class DetectionInventoryService:
                     "reason": (
                         "Inventory rejected the ingredient "
                         "(possibly invalid data or duplicate)"
+                    ),
+                })
+
+        return {
+            "added": added,
+            "rejected": rejected,
+            "inventory": self.inventory_manager.get_inventory_details(),
+        }
+
+    def add_manual_product(
+        self,
+        product_name,
+        quantity=1,
+        unit="can",
+        expiry_date=None,
+    ):
+        """Add a product manually when image detection fails."""
+
+        success = self.inventory_manager.add_product_instance(
+            product_name=product_name,
+            quantity=quantity,
+            unit=unit,
+            expiry_date=expiry_date,
+        )
+
+        if not success:
+            return {
+                "success": False,
+                "reason": (
+                    "Could not add product. Check its name, "
+                    "quantity, unit, expiry date."
+                ),
+            }
+
+        return {
+            "success": True,
+            "product": product_name.strip(),
+            "inventory": self.inventory_manager.get_inventory_details(),
+        }
+
+    def add_confirmed_products(self, products):
+        """
+        Add individually confirmed packaged products.
+        Multiple products can have the same name but different dates.
+        """
+
+        if not isinstance(products, list):
+            raise TypeError("products must be a list")
+
+        added = []
+        rejected = []
+
+        for product in products:
+            if not isinstance(product, dict):
+                rejected.append({
+                    "item": product,
+                    "reason": "Invalid product record",
+                })
+                continue
+
+            if product.get("confirmed") is not True:
+                rejected.append({
+                    "item": product,
+                    "reason": "Product was not confirmed",
+                })
+                continue
+
+            success = self.inventory_manager.add_product_instance(
+                product_name=product.get("product_name"),
+                quantity=product.get("quantity", 1),
+                unit=product.get("unit", "can"),
+                expiry_date=product.get("expiry_date"),
+            )
+
+            if success:
+                added.append(product.get("product_name"))
+            else:
+                rejected.append({
+                    "item": product,
+                    "reason": (
+                        "Invalid product data or inventory rejected product"
                     ),
                 })
 

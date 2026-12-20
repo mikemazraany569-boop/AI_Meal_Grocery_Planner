@@ -6,6 +6,8 @@ import logging
 import re
 import sys
 import time
+import uuid
+import tempfile
 from datetime import date, datetime, timezone
 from html import escape
 from io import BytesIO
@@ -469,6 +471,46 @@ def render_authentication_gate():
     st.stop()
 
 
+def _read_expiry_date_from_image(uploaded_file):
+    """Best-effort OCR for expiry dates; always require user confirmation."""
+    try:
+        from rapidocr import RapidOCR
+    except ImportError:
+        return None, "RapidOCR is not installed. Enter the date manually."
+
+    suffix = Path(uploaded_file.name).suffix or ".jpg"
+    try:
+        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as temp:
+            temp.write(uploaded_file.getvalue())
+            image_path = temp.name
+        try:
+            result, _ = RapidOCR()(image_path)
+        finally:
+            Path(image_path).unlink(missing_ok=True)
+
+        if not result:
+            return None, "No readable text found. Enter the date manually."
+
+        text = " ".join(str(line[1]) for line in result if len(line) > 1)
+        # Accept common numeric dates; ambiguous formats are not auto-selected.
+        candidates = re.findall(r"(?<!\d)(20\d{2})[-/.](0?[1-9]|1[0-2])[-/.](0?[1-9]|[12]\d|3[01])(?!\d)", text)
+        for year, month, day in candidates:
+            try:
+                return date(int(year), int(month), int(day)), f"OCR text: {text[:300]}"
+            except ValueError:
+                continue
+        candidates = re.findall(r"(?<!\d)(0?[1-9]|[12]\d|3[01])[-/.](0?[1-9]|1[0-2])[-/.](20\d{2})(?!\d)", text)
+        for day, month, year in candidates:
+            try:
+                return date(int(year), int(month), int(day)), f"OCR text: {text[:300]}"
+            except ValueError:
+                continue
+        return None, f"No unambiguous full expiry date found. OCR text: {text[:300]}"
+    except Exception as error:
+        logger.exception("Expiry-date OCR failed.")
+        return None, f"OCR could not read this image: {error}"
+
+
 def save_latest_user_state():
     """Upsert the user's latest app state into public.user_app_data."""
     client = get_supabase_client()
@@ -518,7 +560,7 @@ def save_latest_user_state():
 
 
 def _restore_inventory_manager(saved_inventory):
-    """Rebuild InventoryManager from a saved list of ingredient dictionaries."""
+    """Restore ordinary ingredients and duplicate canned-product instances."""
     service = st.session_state.get("detection_service")
     if service is None:
         st.session_state.inventory = saved_inventory or []
@@ -526,67 +568,43 @@ def _restore_inventory_manager(saved_inventory):
 
     manager = service.inventory_manager
     manager.clear_inventory()
-    add_ingredient = manager.add_ingredient
-
-    try:
-        parameters = inspect.signature(add_ingredient).parameters
-    except (TypeError, ValueError):
-        parameters = {}
 
     for entry in saved_inventory or []:
         if not isinstance(entry, dict):
             continue
-
-        name = (
-            entry.get("canonical_name")
-            or entry.get("name")
-            or entry.get("ingredient")
-            or entry.get("ingredient_name")
-        )
+        name = (entry.get("canonical_name") or entry.get("name")
+                or entry.get("ingredient") or entry.get("ingredient_name"))
         if not name:
             continue
-
-        kwargs = {"ingredient": name}
-        quantity = entry.get("quantity", entry.get("amount"))
-        unit = entry.get("unit") or entry.get("measurement_unit")
-        if quantity is not None:
-            kwargs["quantity"] = quantity
-        if unit:
-            kwargs["unit"] = unit
-
+        quantity = entry.get("quantity", entry.get("amount", 1))
+        unit = entry.get("unit") or entry.get("measurement_unit") or "piece"
         expiry_value = entry.get("expiry_date")
-        if expiry_value and "expiry_date" in parameters:
+        if expiry_value:
             try:
-                kwargs["expiry_date"] = (
-                    date.fromisoformat(str(expiry_value)[:10])
-                )
-            except ValueError:
-                kwargs["expiry_date"] = expiry_value
-        elif expiry_value and "expiration_date" in parameters:
-            try:
-                kwargs["expiration_date"] = (
-                    date.fromisoformat(str(expiry_value)[:10])
-                )
-            except ValueError:
-                kwargs["expiration_date"] = expiry_value
+                expiry_value = date.fromisoformat(str(expiry_value)[:10]).isoformat()
+            except (TypeError, ValueError):
+                expiry_value = None
 
         try:
-            add_ingredient(**kwargs)
-        except TypeError:
-            # Some existing InventoryManager versions may not accept an expiry field.
-            kwargs.pop("expiry_date", None)
-            kwargs.pop("expiration_date", None)
-            try:
-                add_ingredient(**kwargs)
-            except Exception:
-                logger.exception("Could not restore inventory item: %s", name)
+            if entry.get("item_type") == "canned_product" and hasattr(manager, "add_product_instance"):
+                added = manager.add_product_instance(
+                    product_name=name, quantity=quantity, unit=unit,
+                    expiry_date=expiry_value,
+                )
+            else:
+                added = manager.add_ingredient(
+                    ingredient=name, quantity=quantity, unit=unit,
+                    expiry_date=expiry_value,
+                )
+            if added and manager.ingredients:
+                restored = manager.ingredients[-1]
+                for key in ("item_type", "instance_id", "source_image_name", "expiry_date_source"):
+                    if key in entry:
+                        restored[key] = entry[key]
         except Exception:
             logger.exception("Could not restore inventory item: %s", name)
 
-    manager_inventory = manager.get_inventory_details()
-    st.session_state.inventory = (
-        manager_inventory if manager_inventory else (saved_inventory or [])
-    )
+    st.session_state.inventory = manager.get_inventory_details()
 
 
 def load_latest_user_state():
@@ -2364,6 +2382,95 @@ elif page == "My Inventory":
         "Keep track of your ingredients, quantities, and expiry dates."
     )
 
+    # ----------------------------------------------------
+    # CANNED PRODUCTS: one uploaded image per can/instance
+    # ----------------------------------------------------
+    with st.expander("🥫 Add canned products", expanded=False):
+        st.write(
+            "Add each can separately so identical products can keep "
+            "different expiry dates. Upload one photo per can."
+        )
+        can_count = st.number_input(
+            "How many cans are you adding?", min_value=1, max_value=20,
+            value=1, step=1, key="canned_product_count",
+        )
+        can_images = st.file_uploader(
+            "Upload one product/label photo for each can",
+            type=["jpg", "jpeg", "png", "webp"],
+            accept_multiple_files=True,
+            key="canned_product_images",
+            help="Upload up to the number of cans selected above. A clear expiry-date photo helps OCR.",
+        )
+        if can_images:
+            if len(can_images) != int(can_count):
+                st.warning(f"Select exactly {int(can_count)} images; currently {len(can_images)} uploaded.")
+            else:
+                st.caption("Review each can below. OCR is only a suggestion; verify the printed date yourself.")
+                reviewed_products = []
+                for can_index, uploaded_can in enumerate(can_images, start=1):
+                    with st.container(border=True):
+                        st.markdown(f"**Can {can_index}**")
+                        st.image(uploaded_can, caption=uploaded_can.name, use_container_width=True)
+                        detected_date, ocr_note = _read_expiry_date_from_image(uploaded_can)
+                        if detected_date:
+                            st.info(f"Possible expiry date read by OCR: {detected_date.isoformat()}")
+                        else:
+                            st.warning(ocr_note)
+                        product_name = st.text_input(
+                            "Product name (check the label)",
+                            key=f"canned_name_{st.session_state.detection_session_id}_{can_index}",
+                            placeholder="e.g. tuna, chickpeas, corn",
+                        )
+                        expiry_date_value = st.date_input(
+                            "Expiry date (confirm or correct)",
+                            value=detected_date or date.today(),
+                            min_value=date(2000, 1, 1),
+                            max_value=date(2100, 12, 31),
+                            key=f"canned_expiry_{st.session_state.detection_session_id}_{can_index}",
+                        )
+                        reviewed = st.checkbox(
+                            "I checked the product name and expiry date on the can",
+                            key=f"canned_confirm_{st.session_state.detection_session_id}_{can_index}",
+                        )
+                        reviewed_products.append({
+                            "name": product_name.strip(),
+                            "expiry_date": expiry_date_value,
+                            "confirmed": reviewed,
+                            "image_name": uploaded_can.name,
+                            "ocr_note": ocr_note,
+                        })
+                if st.button("Save confirmed cans", type="primary", use_container_width=True, key="save_canned_products"):
+                    invalid = [i for i, item in enumerate(reviewed_products, start=1)
+                               if not item["name"] or not item["confirmed"]]
+                    if invalid:
+                        st.error("Complete the product name and confirmation for every can. Missing/review needed: " + ", ".join(map(str, invalid)))
+                    elif st.session_state.detection_service is None:
+                        st.error("Inventory service is not available. Please reload the app.")
+                    else:
+                        saved = 0
+                        for item in reviewed_products:
+                            result = st.session_state.detection_service.add_manual_product(
+                                product_name=item["name"], quantity=1, unit="can",
+                                expiry_date=item["expiry_date"].isoformat(),
+                            )
+                            if result.get("success"):
+                                record = st.session_state.detection_service.inventory_manager.ingredients[-1]
+                                record["item_type"] = "canned_product"
+                                record["instance_id"] = str(uuid.uuid4())
+                                record["source_image_name"] = item["image_name"]
+                                record["expiry_date_source"] = "ocr_confirmed" if item["ocr_note"].startswith("OCR text:") else "manual_confirmed"
+                                saved += 1
+                        sync_inventory_from_manager()
+                        if saved:
+                            st.session_state.inventory_confirmed = True
+                            st.session_state.input_method = "photo + manual review (canned products)"
+                            if not save_latest_user_state():
+                                st.warning("Cans were added in this session, but cloud saving failed. Check the persistence warning below.")
+                            st.success(f"Saved {saved} can instance(s). Identical product names are kept as separate records.")
+                            st.rerun()
+                        else:
+                            st.error("No cans were saved. Check the product names and try again.")
+
     if st.session_state.detection_service is not None:
         sync_inventory_from_manager()
 
@@ -2579,6 +2686,8 @@ elif page == "My Inventory":
                             f"Quantity: {escape(str(quantity))} "
                             f"{escape(str(unit))}"
                         )
+                        if ingredient.get("item_type") == "canned_product":
+                            st.caption("Canned product · separately tracked instance")
 
                     with right:
 

@@ -84,6 +84,11 @@ models/ingredient_detection/convnext_food_clf/*
 model_cache/
 checkpoints/
 
+# Local image datasets and archives
+data/images/archive/
+data/images/archive (1)/
+data/images/food in fridge images/
+
 # =========================================
 # Hugging Face / Transformers cache
 # =========================================
