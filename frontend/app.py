@@ -80,6 +80,9 @@ def initialize_state():
         "detection_session_id": 0,
         "recipe_retriever": None,
         "weekly_meal_planner": None,
+        "recipe_retrieval_result": None,
+        "selected_recipe_ids": [],
+        "meal_plan_candidates": None,
         "meal_plan_result": None,
         "grocery_result": None,
         "service_error": None,
@@ -229,6 +232,10 @@ def _clear_authenticated_session():
         "inventory_input_metadata": {},
         "latest_planning_session_id": None,
         "persistence_error": None,
+        "weekly_meal_planner": None,
+        "recipe_retrieval_result": None,
+        "selected_recipe_ids": [],
+        "meal_plan_candidates": None,
         "database_restore_error": None,
         "detection_service": None,
         "weekly_meal_planner": None,
@@ -1873,12 +1880,12 @@ def build_meal_plan_pdf(result, grocery_result=None):
 # MEAL PLAN GENERATION
 # ============================================================
 
-def generate_meal_plan(
+def retrieve_meal_plan_candidates(
     days=7,
     meals_per_day=1,
     expiry_window_days=3,
 ):
-    """Run the weekly planner and retain both outputs."""
+    """Retrieve eligible recipes for user selection."""
 
     if st.session_state.service_error:
         raise RuntimeError(st.session_state.service_error)
@@ -1897,23 +1904,66 @@ def generate_meal_plan(
             "Your inventory is empty. Add ingredients first."
         )
 
-    result = st.session_state.weekly_meal_planner.generate_plan(
+    result = st.session_state.weekly_meal_planner.retrieve_candidates(
         days=days,
         meals_per_day=meals_per_day,
         expiry_window_days=expiry_window_days,
-        top_k=max(days * meals_per_day * 3, 50),
+        top_k=50,
         food_preferences=preferences,
+    )
+    # Reset checkbox values from any previous recipe search.
+    for key in list(st.session_state.keys()):
+        if key.startswith("recipe_select_"):
+            del st.session_state[key]
+            
+    st.session_state.recipe_retrieval_result = result
+    st.session_state.meal_plan_candidates = result.get(
+        "eligible_candidates", []
+    )
+
+    # Preselect the highest-ranked recipes to preserve the
+    # existing automatic-planning behavior.
+    slots = days * meals_per_day
+
+    st.session_state.selected_recipe_ids = [
+        candidate["recipe_id"]
+        for candidate in st.session_state.meal_plan_candidates[:slots]
+    ]
+
+    # Clear any previous unfinalized plan.
+    st.session_state.meal_plan_result = None
+    st.session_state.grocery_result = None
+
+    return result
+
+def finalize_meal_plan():
+    """Finalize the user's selected recipes and generate groceries."""
+
+    retrieval_result = st.session_state.recipe_retrieval_result
+    selected_recipe_ids = st.session_state.selected_recipe_ids
+
+    if not retrieval_result:
+        raise ValueError(
+            "Please find recipes before finalizing your meal plan."
+        )
+
+    if not selected_recipe_ids:
+        raise ValueError(
+            "Please select at least one recipe."
+        )
+
+    result = st.session_state.weekly_meal_planner.finalize_plan(
+        retrieval_result=retrieval_result,
+        selected_recipe_ids=selected_recipe_ids,
     )
 
     st.session_state.meal_plan_result = result
     st.session_state.grocery_result = result.get("grocery")
 
-    # Keep the latest state and add an immutable history record for this plan.
+    # Save history only after the user finalizes the plan.
     save_planning_session(result)
 
     return result
-
-
 # ============================================================
 # CUSTOM CSS AND APPLICATION HEADER
 # ============================================================
@@ -3723,7 +3773,7 @@ elif page == "Meal Planner":
         )
 
         if st.button(
-            "🍽️ Generate 7-Day Lebanese Meal Plan",
+            "🔎 Find Lebanese Recipes",
             type="primary",
             use_container_width=True,
             disabled=(
@@ -3731,40 +3781,34 @@ elif page == "Meal Planner":
                 or st.session_state.weekly_meal_planner is None
             ),
         ):
-
             try:
-
                 with st.spinner(
-                    "Retrieving Lebanese recipes and preparing your meal plan..."
+                    "Finding Lebanese recipes using your ingredients..."
                 ):
-
-                    result = generate_meal_plan(
+                    result = retrieve_meal_plan_candidates(
                         days=7,
                         meals_per_day=meals_per_day,
                         expiry_window_days=expiry_window,
                     )
 
-                st.success(
-                    "Your weekly meal plan and grocery list are ready."
+                candidate_count = len(
+                    result.get("eligible_candidates", [])
                 )
-                if st.session_state.persistence_error:
-                    st.warning(
-                        "The plan was generated in this session, but it could "
-                        "not be saved to your account: "
-                        + st.session_state.persistence_error
+
+                if candidate_count:
+                    st.success(
+                        f"Found {candidate_count} eligible recipes. "
+                        "You can now choose your meals."
                     )
                 else:
-                    st.caption("Your meal plan was saved to your account history.")
+                    st.warning(
+                        "No eligible recipes were found. "
+                        "Try adjusting your ingredients or food preferences."
+                    )
 
             except Exception as error:
-
-                logger.exception(
-                    "Meal plan generation failed."
-                )
-
-                st.error(
-                    f"Could not generate the meal plan: {error}"
-                )
+                logger.exception("Recipe retrieval failed.")
+                st.error(f"Could not retrieve recipes: {error}")
 
     else:
 
@@ -3772,7 +3816,164 @@ elif page == "Meal Planner":
             "Use the selected input method above to add and confirm "
             "your ingredients before generating a meal plan."
         )
+        # --------------------------------------------------------
+    # RECIPE SELECTION
+    # --------------------------------------------------------
 
+    retrieval_result = st.session_state.recipe_retrieval_result
+
+    if retrieval_result:
+
+        candidates = st.session_state.meal_plan_candidates or []
+        settings = retrieval_result.get("settings", {})
+
+        total_slots = (
+            settings.get("days", 7)
+            * settings.get("meals_per_day", 1)
+        )
+
+        selected_ids = set(
+            st.session_state.selected_recipe_ids
+        )
+
+        st.divider()
+        st.subheader("Choose Your Lebanese Recipes")
+
+        st.caption(
+            "Your recommended recipes are selected automatically. "
+            "You can replace them with recipes from the less-recommended "
+            "list before finalizing."
+        )
+
+        st.info(
+            f"Select up to {total_slots} recipes for your weekly meal plan."
+        )
+
+        if not candidates:
+
+            st.warning(
+                "No eligible recipes are available. "
+                "Try changing your inventory or food preferences."
+            )
+
+        else:
+
+            recommended = candidates[:total_slots]
+            less_recommended = candidates[total_slots:]
+
+            selected_ids = set()
+
+            def display_recipe_candidates(recipe_list, section_title):
+
+                st.markdown(f"### {section_title}")
+
+                for candidate in recipe_list:
+
+                    recipe_id = candidate["recipe_id"]
+                    recipe_name = candidate["recipe_name"]
+
+                    score = candidate.get("score", 0.0)
+                    coverage = candidate.get(
+                        "ingredient_coverage", 0.0
+                    )
+
+                    is_selected = st.checkbox(
+                        f"{recipe_name} ({recipe_id})",
+                        value=(
+                            recipe_id
+                            in st.session_state.selected_recipe_ids
+                        ),
+                        key=f"recipe_select_{recipe_id}",
+                    )
+
+                    if is_selected:
+                        selected_ids.add(recipe_id)
+
+                    st.caption(
+                        f"Ingredient coverage: {coverage:.0%} "
+                        f"· Retrieval score: {score:.3f}"
+                    )
+
+            display_recipe_candidates(
+                recommended,
+                "⭐ Recommended Recipes",
+            )
+
+            if less_recommended:
+
+                with st.expander(
+                    f"Explore {len(less_recommended)} Less-Recommended Recipes"
+                ):
+
+                    display_recipe_candidates(
+                        less_recommended,
+                        "Other Eligible Lebanese Recipes",
+                    )
+
+            st.session_state.selected_recipe_ids = [
+                candidate["recipe_id"]
+                for candidate in candidates
+                if candidate["recipe_id"] in selected_ids
+            ]
+
+            st.divider()
+
+            st.write(
+                f"**Selected recipes:** "
+                f"{len(st.session_state.selected_recipe_ids)} "
+                f"/ {total_slots}"
+            )
+
+            if len(st.session_state.selected_recipe_ids) > total_slots:
+
+                st.warning(
+                    f"Please select no more than {total_slots} recipes."
+                )
+
+            elif not st.session_state.selected_recipe_ids:
+
+                st.warning("Select at least one recipe to continue.")
+
+            else:
+
+                if st.button(
+                    "Finalize My Meal Plan",
+                    type="primary",
+                    use_container_width=True,
+                ):
+
+                    try:
+
+                        with st.spinner(
+                            "Preparing your selected meals and grocery list..."
+                        ):
+
+                            result = finalize_meal_plan()
+
+                        st.success(
+                            "Your meal plan and grocery list are ready!"
+                        )
+
+                        if st.session_state.persistence_error:
+                            st.warning(
+                                "Your plan was generated, but could not "
+                                "be saved to your account: "
+                                + st.session_state.persistence_error
+                            )
+                        else:
+                            st.caption(
+                                "Your finalized plan was saved to your history."
+                            )
+
+                    except Exception as error:
+
+                        logger.exception(
+                            "Meal plan finalization failed."
+                        )
+
+                        st.error(
+                            f"Could not finalize your meal plan: {error}"
+                        )
     
     # --------------------------------------------------------
     # DISPLAY EXISTING MEAL PLAN

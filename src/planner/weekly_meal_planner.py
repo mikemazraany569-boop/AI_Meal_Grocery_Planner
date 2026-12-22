@@ -1,5 +1,4 @@
 import re
-import random
 from src.planner.grocery_generator import GroceryGenerator
 
 
@@ -568,21 +567,17 @@ class WeeklyMealPlanner:
 
         return weekly_plan
 
-    def generate_plan(
+    
+    def _validate_plan_request(
         self,
-        days=7,
-        meals_per_day=1,
-        expiry_window_days=3,
-        query="Lebanese recipes using available ingredients",
-        top_k=None,
-        food_preferences=None,
+        days,
+        meals_per_day,
+        expiry_window_days,
+        query,
+        top_k,
+        food_preferences,
     ):
-        """Generate a weekly Lebanese meal plan after applying food filters.
-
-        food_preferences accepts the profile saved by the Streamlit frontend:
-        allergy_status, allergens, other_allergies, dietary_preferences,
-        and other_foods_to_avoid.
-        """
+        """Validate inputs shared by retrieval and finalization."""
         self._validate_positive_integer(days, "days")
         self._validate_positive_integer(meals_per_day, "meals_per_day")
 
@@ -591,42 +586,72 @@ class WeeklyMealPlanner:
             or isinstance(expiry_window_days, bool)
             or expiry_window_days < 0
         ):
-            raise ValueError("expiry_window_days must be a non-negative integer.")
+            raise ValueError(
+                "expiry_window_days must be a non-negative integer."
+            )
 
         if not isinstance(query, str) or not query.strip():
             raise ValueError("query must be a non-empty string.")
 
         preferences = food_preferences or {}
+
         if not isinstance(preferences, dict):
             raise TypeError("food_preferences must be a dictionary.")
 
         if preferences.get("allergy_status") == "I'm not sure":
             raise ValueError(
-                "You indicated that you may have an allergy but are unsure which one. "
-                "The planner cannot screen for an unidentified allergen. Please "
-                "clarify the allergy with a qualified healthcare professional before "
-                "using this meal plan for allergy-sensitive eating."
+                "You indicated that you may have an allergy but are unsure "
+                "which one. Please clarify the allergy before using this "
+                "meal plan for allergy-sensitive eating."
             )
 
         selected_allergens = preferences.get("allergens", [])
         if not isinstance(selected_allergens, (list, tuple, set)):
             selected_allergens = []
+
         if (
             "Other / not listed" in selected_allergens
             and not str(preferences.get("other_allergies", "")).strip()
         ):
             raise ValueError(
-                "You selected 'Other / not listed'. Please describe the allergy "
-                "or intolerance so the planner can screen for that ingredient."
+                "You selected 'Other / not listed'. Please describe the "
+                "allergy or intolerance so the planner can screen for it."
             )
 
-        total_meals = days * meals_per_day
         if top_k is None:
-            top_k = max(20, total_meals)
+            top_k = max(20, days * meals_per_day)
         else:
             self._validate_positive_integer(top_k, "top_k")
 
-        inventory_context = self._get_inventory_context(expiry_window_days)
+        return preferences, top_k
+
+    def retrieve_candidates(
+        self,
+        days=7,
+        meals_per_day=1,
+        expiry_window_days=3,
+        query="Lebanese recipes using available ingredients",
+        top_k=50,
+        food_preferences=None,
+    ):
+        """
+        Retrieve and screen Lebanese recipes without generating a meal plan
+        or grocery list.
+
+        Returns all eligible candidates in retrieval ranking order.
+        """
+        preferences, top_k = self._validate_plan_request(
+            days=days,
+            meals_per_day=meals_per_day,
+            expiry_window_days=expiry_window_days,
+            query=query,
+            top_k=top_k,
+            food_preferences=food_preferences,
+        )
+
+        inventory_context = self._get_inventory_context(
+            expiry_window_days
+        )
 
         search_results = self.recipe_retriever.search(
             query=query.strip(),
@@ -636,73 +661,181 @@ class WeeklyMealPlanner:
         )
 
         candidates = self._prepare_candidates(search_results)
-        eligible_candidates, excluded_candidates, filter_warnings, _ = (
-            self._filter_candidates(candidates, preferences)
+
+        (
+            eligible_candidates,
+            excluded_candidates,
+            filter_warnings,
+            _,
+        ) = self._filter_candidates(candidates, preferences)
+
+        # Keep the original retrieval order.
+        # Do not randomly select recipes at this stage.
+        return {
+            "candidates": candidates,
+            "eligible_candidates": eligible_candidates,
+            "excluded_recipes": excluded_candidates,
+            "filter_warnings": filter_warnings,
+            "inventory_context": inventory_context,
+            "food_preferences": preferences,
+            "settings": {
+                "days": days,
+                "meals_per_day": meals_per_day,
+                "expiry_window_days": expiry_window_days,
+                "query": query,
+                "top_k": top_k,
+            },
+        }
+
+    def finalize_plan(
+        self,
+        retrieval_result,
+        selected_recipe_ids,
+    ):
+        """
+        Generate the weekly plan and grocery list from user-selected recipes.
+
+        Only candidates returned by retrieve_candidates() can be selected.
+        """
+        if not isinstance(retrieval_result, dict):
+            raise TypeError("retrieval_result must be a dictionary.")
+
+        eligible_candidates = retrieval_result.get(
+            "eligible_candidates", []
         )
 
-        # Keep the highest-ranked eligible recipes as the candidate pool.
-        candidate_pool = eligible_candidates[:top_k]
+        if not isinstance(selected_recipe_ids, (list, tuple)):
+            raise TypeError("selected_recipe_ids must be a list or tuple.")
 
-        # Randomly select recipes without repetition within the weekly plan.
-        selection_count = min(total_meals, len(candidate_pool))
+        if len(selected_recipe_ids) != len(set(selected_recipe_ids)):
+            raise ValueError("A recipe cannot be selected more than once.")
 
-        selected_candidates = random.sample(candidate_pool,k=selection_count)
+        eligible_by_id = {
+            candidate["recipe_id"]: candidate
+            for candidate in eligible_candidates
+        }
 
-        weekly_plan = self._assign_meals(selected_candidates,days,meals_per_day)
+        invalid_ids = [
+            recipe_id
+            for recipe_id in selected_recipe_ids
+            if recipe_id not in eligible_by_id
+        ]
 
-        selected_recipes = [candidate["recipe"]for candidate in selected_candidates]
+        if invalid_ids:
+            raise ValueError(
+                "One or more selected recipes are unavailable or were "
+                "excluded by the food preference filters: "
+                + ", ".join(str(item) for item in invalid_ids)
+            )
 
-        selected_dietary_preferences = preferences.get("dietary_preferences", [])
-        if not isinstance(selected_dietary_preferences, (list, tuple, set)):
+        # Preserve the order chosen by the user.
+        selected_candidates = [
+            eligible_by_id[recipe_id]
+            for recipe_id in selected_recipe_ids
+        ]
+
+        settings = retrieval_result["settings"]
+        preferences = retrieval_result["food_preferences"]
+        inventory_context = retrieval_result["inventory_context"]
+
+        days = settings["days"]
+        meals_per_day = settings["meals_per_day"]
+        total_meals = days * meals_per_day
+
+        if len(selected_candidates) > total_meals:
+            raise ValueError(
+                f"You selected {len(selected_candidates)} recipes, but "
+                f"the plan has only {total_meals} meal slots."
+            )
+
+        weekly_plan = self._assign_meals(
+            selected_candidates,
+            days,
+            meals_per_day,
+        )
+
+        selected_recipes = [
+            candidate["recipe"]
+            for candidate in selected_candidates
+        ]
+
+        warnings = list(
+            retrieval_result.get("filter_warnings", [])
+        )
+
+        selected_dietary_preferences = preferences.get(
+            "dietary_preferences", []
+        )
+
+        if not isinstance(
+            selected_dietary_preferences,
+            (list, tuple, set),
+        ):
             selected_dietary_preferences = []
-        if "Halal-friendly (verify meat sourcing)" in selected_dietary_preferences:
+
+        if (
+            "Halal-friendly (verify meat sourcing)"
+            in selected_dietary_preferences
+        ):
             selected_ingredient_names = [
                 name
                 for candidate in selected_candidates
-                for name in self._extract_ingredient_names(candidate["recipe"])
+                for name in self._extract_ingredient_names(
+                    candidate["recipe"]
+                )
             ]
+
             if any(
                 self._contains_term(name, term)
                 for name in selected_ingredient_names
                 for term in MEAT_AND_POULTRY_TERMS
             ):
-                filter_warnings.append(
-                    "Halal-friendly screening removes listed pork and alcohol "
-                    "ingredients, but meat sourcing, slaughter certification, "
-                    "shared equipment, and preparation are not verified. "
-                    "Check these details with the supplier."
+                warnings.append(
+                    "Halal-friendly screening removes listed pork and "
+                    "alcohol ingredients, but meat sourcing, slaughter "
+                    "certification, shared equipment, and preparation "
+                    "are not verified. Check these details with the supplier."
                 )
 
-        # Only selected, screened recipes are passed to grocery generation.
+        # Grocery generation happens only after the user finalizes selection.
         grocery_result = self.grocery_generator.generate(
             recipes=selected_recipes,
             inventory_details=inventory_context["inventory_details"],
         )
 
         selected_count = len(selected_candidates)
+
         summary = {
             "requested_days": days,
             "requested_meals": total_meals,
             "planned_meals": selected_count,
             "unfilled_meals": total_meals - selected_count,
             "unique_recipes": selected_count,
-            "retrieved_recipes": len(candidates),
+            "retrieved_recipes": len(
+                retrieval_result.get("candidates", [])
+            ),
             "eligible_recipes": len(eligible_candidates),
-            "excluded_recipes": len(excluded_candidates),
-            "expiring_ingredients": len(inventory_context["expiring_ingredients"]),
+            "excluded_recipes": len(
+                retrieval_result.get("excluded_recipes", [])
+            ),
+            "expiring_ingredients": len(
+                inventory_context["expiring_ingredients"]
+            ),
             "shopping_items": grocery_result["summary"]["shopping_items"],
             "items_to_review": grocery_result["summary"]["items_to_review"],
         }
 
-        warnings = list(filter_warnings)
         if selected_count < total_meals:
             warnings.append(
-                f"Only {selected_count} eligible unique Lebanese recipes "
-                f"were available for {total_meals} requested meals after "
-                "applying the selected food restrictions."
+                f"You selected {selected_count} recipes for "
+                f"{total_meals} available meal slots. "
+                f"{total_meals - selected_count} meal slot(s) remain unfilled."
             )
+
         if not selected_candidates:
-            warnings.append("No eligible Lebanese recipes were found.")
+            warnings.append(
+                "No recipes were selected for this meal plan."
+            )
 
         has_screening_preferences = any((
             bool(preferences.get("allergens")),
@@ -710,30 +843,78 @@ class WeeklyMealPlanner:
             bool(preferences.get("dietary_preferences")),
             bool(preferences.get("other_foods_to_avoid")),
         ))
+
         if has_screening_preferences:
             warnings.append(
-                "Preference screening checks only the ingredient names stored "
-                "in the recipe database. It cannot identify undeclared ingredients, "
-                "substitutions, or changes made during preparation. Review each "
-                "recipe and product label before cooking."
+                "Preference screening checks only the ingredient names "
+                "stored in the recipe database. It cannot identify "
+                "undeclared ingredients, substitutions, or changes made "
+                "during preparation. Review each recipe and product label "
+                "before cooking."
             )
 
-        if preferences.get("allergens") or preferences.get("other_allergies"):
+        if (
+            preferences.get("allergens")
+            or preferences.get("other_allergies")
+        ):
             warnings.append(
-                "This ingredient-list screen is not an allergy-safety guarantee. "
-                "It cannot detect cross-contact or manufacturing contamination. "
-                "For a food allergy, verify ingredients and preparation conditions "
-                "with the responsible person or supplier."
+                "This ingredient-list screen is not an allergy-safety "
+                "guarantee. It cannot detect cross-contact or manufacturing "
+                "contamination. For a food allergy, verify ingredients and "
+                "preparation conditions with the responsible person or supplier."
             )
 
         return {
             "weekly_plan": weekly_plan,
             "selected_recipes": selected_recipes,
             "recipe_details": selected_candidates,
-            "excluded_recipes": excluded_candidates,
+            "excluded_recipes": retrieval_result.get(
+                "excluded_recipes", []
+            ),
             "applied_food_preferences": preferences,
             "grocery": grocery_result,
-            "expiring_ingredients": inventory_context["expiring_ingredients"],
+            "expiring_ingredients": inventory_context[
+                "expiring_ingredients"
+            ],
             "summary": summary,
             "warnings": warnings,
         }
+
+    def generate_plan(
+        self,
+        days=7,
+        meals_per_day=1,
+        expiry_window_days=3,
+        query="Lebanese recipes using available ingredients",
+        top_k=None,
+        food_preferences=None,
+    ):
+        """
+        Backward-compatible plan generation.
+
+        Selects the highest-ranked eligible recipes automatically.
+        The Streamlit interface will use retrieve_candidates() and
+        finalize_plan() to allow manual recipe selection.
+        """
+        retrieval_result = self.retrieve_candidates(
+            days=days,
+            meals_per_day=meals_per_day,
+            expiry_window_days=expiry_window_days,
+            query=query,
+            top_k=top_k,
+            food_preferences=food_preferences,
+        )
+
+        total_meals = days * meals_per_day
+
+        selected_recipe_ids = [
+            candidate["recipe_id"]
+            for candidate in retrieval_result["eligible_candidates"][
+                :total_meals
+            ]
+        ]
+
+        return self.finalize_plan(
+            retrieval_result=retrieval_result,
+            selected_recipe_ids=selected_recipe_ids,
+        )

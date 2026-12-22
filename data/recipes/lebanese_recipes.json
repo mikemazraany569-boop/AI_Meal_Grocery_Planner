@@ -5347,7 +5347,7 @@
           "unit": null,
           "optional": false,
           "ingredient_id": "ING080",
-          "canonical_name": "moghrabieh pearls"
+          "canonical_name": "moghrabieh"
         },
         {
           "name": "Chick Peas",
@@ -5429,7 +5429,7 @@
             {
               "original": "Dry dough",
               "id": "ING080",
-              "canonical_name": "moghrabieh pearls",
+              "canonical_name": "moghrabieh",
               "status": "matched"
             }
           ],
@@ -8473,7 +8473,7 @@
           "unit": null,
           "optional": false,
           "ingredient_id": "ING030",
-          "canonical_name": "fresh coriander"
+          "canonical_name": "cilantro"
         },
         {
           "name": "onions",
@@ -8790,7 +8790,7 @@
           "unit": null,
           "optional": false,
           "ingredient_id": "ING030",
-          "canonical_name": "fresh coriander"
+          "canonical_name": "cilantro"
         },
         {
           "name": "garlic cloves",
@@ -13366,7 +13366,12 @@
         }
       ],
       "source": [
-        "https://today.lorientlejour.com/cooking-food-lebanon/1485648/"
+        {
+          "name": "Source URL",
+          "url": "https://today.lorientlejour.com/cooking-food-lebanon/1485648/",
+          "source_type": "published_recipe",
+          "used_for": "Recipe ingredients and preparation"
+        }
       ],
       "verification_status": "instructions_reconstructed_source_not_original",
       "notes": [
@@ -13735,7 +13740,12 @@
         }
       ],
       "source": [
-        "https://dinas-kitchen.com/2025/10/24/yachnet-bazella-w-jazzar-lamb-stew-with-peas-and-carrots/"
+        {
+          "name": "Source URL",
+          "url": "https://dinas-kitchen.com/2025/10/24/yachnet-bazella-w-jazzar-lamb-stew-with-peas-and-carrots/",
+          "source_type": "published_recipe",
+          "used_for": "Recipe ingredients and preparation"
+        }
       ],
       "verification_status": "instructions_reconstructed_source_not_original",
       "notes": [
@@ -14105,7 +14115,12 @@
         }
       ],
       "source": [
-        "https://www.madeinliban.com/how-to-make-lebanese-spinach-stew/"
+        {
+          "name": "Source URL",
+          "url": "https://www.madeinliban.com/how-to-make-lebanese-spinach-stew/",
+          "source_type": "published_recipe",
+          "used_for": "Recipe ingredients and preparation"
+        }
       ],
       "verification_status": "instructions_reconstructed_source_not_original",
       "notes": [
@@ -14434,7 +14449,12 @@
         }
       ],
       "source": [
-        "https://middlebury.coop/recipe/shorbet-adas-lebanese-lentil-soup/"
+        {
+          "name": "Source URL",
+          "url": "https://middlebury.coop/recipe/shorbet-adas-lebanese-lentil-soup/",
+          "source_type": "published_recipe",
+          "used_for": "Recipe ingredients and preparation"
+        }
       ],
       "verification_status": "instructions_reconstructed_source_not_original",
       "notes": [
@@ -14674,7 +14694,12 @@
         }
       ],
       "source": [
-        "https://wlcunsw.org.au/articles/recipe-riz-bi-haleeb-lebanese-rice-pudding/"
+        {
+          "name": "Source URL",
+          "url": "https://wlcunsw.org.au/articles/recipe-riz-bi-haleeb-lebanese-rice-pudding/",
+          "source_type": "published_recipe",
+          "used_for": "Recipe ingredients and preparation"
+        }
       ],
       "verification_status": "instructions_reconstructed_source_not_original",
       "notes": [

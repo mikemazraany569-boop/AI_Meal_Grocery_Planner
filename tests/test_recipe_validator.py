@@ -8,7 +8,7 @@ from src.recipe.recipe_validator import RecipeValidator
 def test_recipe_batch():
     # Load recipes
     recipe_path = Path(
-    "data/recipes/lebanese_recipes_enriched_batch1.json")
+    "data/recipes/lebanese_recipes.json")
 
     with recipe_path.open("r", encoding="utf-8") as file:
         recipe_data = json.load(file)

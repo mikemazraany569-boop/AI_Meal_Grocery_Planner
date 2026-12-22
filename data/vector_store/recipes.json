@@ -387,6 +387,38 @@
                     "The existing LB001 record includes tahini, so this batch retains LB001 and records the source name as Moutabal.",
                     "A 1994 community cookbook uses the name Baba Ghanouj for a tahini-containing preparation, demonstrating variation in naming. Do not merge its quantities with the primary recipe.",
                     "The source's draining/resting instructions add time beyond the stated 15-minute preparation and 20-minute cooking estimates."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING011"
+                    ],
+                    [
+                        "ING012"
+                    ],
+                    [
+                        "ING009"
+                    ],
+                    [
+                        "ING008"
+                    ],
+                    [
+                        "ING025"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING013"
+                    ],
+                    [
+                        "ING003"
+                    ],
+                    [
+                        "ING070"
+                    ]
                 ]
             }
         }
@@ -697,6 +729,27 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from culinary references and adapted to the available ingredient list. Quantities and cooking times were not provided by the original reference source."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING023",
+                        "ING002"
+                    ],
+                    [
+                        "ING041"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING017"
+                    ],
+                    [
+                        "ING040"
+                    ],
+                    [
+                        "ING078"
+                    ]
                 ]
             }
         }
@@ -1093,6 +1146,35 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Tomato was inferred from the dish name, Borgul bi Banadoura, and corroborating Lebanese recipes. It is absent from the original food-composition reference ingredient list. It is included as an inferred ingredient, not a source-verified ingredient."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING018"
+                    ],
+                    [
+                        "ING063"
+                    ],
+                    [
+                        "ING004"
+                    ],
+                    [
+                        "ING048"
+                    ],
+                    [
+                        "ING051"
+                    ],
+                    [
+                        "ING037"
+                    ],
+                    [
+                        "ING016"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING001"
+                    ]
                 ]
             }
         }
@@ -1775,6 +1857,68 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from culinary references and adapted to the available ingredient list. Quantities and cooking times were not provided by the original reference source."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING019"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING020"
+                    ],
+                    [
+                        "ING021"
+                    ],
+                    [
+                        "ING022"
+                    ],
+                    [
+                        "ING024"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING015"
+                    ],
+                    [
+                        "ING048"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING017"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING003"
+                    ],
+                    [
+                        "ING025"
+                    ],
+                    [
+                        "ING020"
+                    ],
+                    [
+                        "ING026"
+                    ],
+                    [
+                        "ING008"
+                    ],
+                    [
+                        "ING006"
+                    ],
+                    [
+                        "ING028"
+                    ],
+                    [
+                        "ING014"
+                    ]
                 ]
             }
         }
@@ -2183,6 +2327,41 @@
                     "The source explicitly specifies dried chickpeas and says not to use canned chickpeas.",
                     "The 18–24-hour soak is additional to the stated 50-minute recipe time.",
                     "The source identifies this version as Lebanese coastal falafel and notes its herb-forward parsley and coriander mixture."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING004"
+                    ],
+                    [
+                        "ING003"
+                    ],
+                    [
+                        "ING030"
+                    ],
+                    [
+                        "ING044"
+                    ],
+                    [
+                        "ING008"
+                    ],
+                    [
+                        "ING050"
+                    ],
+                    [
+                        "ING069"
+                    ],
+                    [
+                        "ING068"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING073"
+                    ],
+                    [
+                        "ING072"
+                    ]
                 ]
             }
         }
@@ -2640,6 +2819,44 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from culinary references and adapted to the available ingredient list. Quantities and cooking times were not provided by the original reference source."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING032"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING017"
+                    ],
+                    [
+                        "ING009"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING043"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING019"
+                    ],
+                    [
+                        "ING022"
+                    ],
+                    [
+                        "ING021"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING014"
+                    ]
                 ]
             }
         }
@@ -3110,6 +3327,45 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from culinary references and adapted to the available ingredient list. Quantities and cooking times were not provided by the original reference source."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING004"
+                    ],
+                    [
+                        "ING001"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING033"
+                    ],
+                    [
+                        "ING008"
+                    ],
+                    [
+                        "ING034"
+                    ],
+                    [
+                        "ING017"
+                    ],
+                    [
+                        "ING025"
+                    ],
+                    [
+                        "ING012"
+                    ],
+                    [
+                        "ING045"
+                    ],
+                    [
+                        "ING037"
+                    ],
+                    [
+                        "ING014",
+                        "ING015"
+                    ]
                 ]
             }
         }
@@ -3658,6 +3914,56 @@
                     "The source describes purslane, sumac and crisp flatbread as defining elements of this village-style fattoush.",
                     "The source lists 100 ml olive oil in total and allocates about 3 tablespoons to the bread; the remainder is used in the dressing.",
                     "Salt is listed to taste; no numeric amount is supplied."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING067"
+                    ],
+                    [
+                        "ING071"
+                    ],
+                    [
+                        "ING035"
+                    ],
+                    [
+                        "ING001"
+                    ],
+                    [
+                        "ING010"
+                    ],
+                    [
+                        "ING036"
+                    ],
+                    [
+                        "ING075"
+                    ],
+                    [
+                        "ING044"
+                    ],
+                    [
+                        "ING003"
+                    ],
+                    [
+                        "ING027"
+                    ],
+                    [
+                        "ING043"
+                    ],
+                    [
+                        "ING039"
+                    ],
+                    [
+                        "ING009"
+                    ],
+                    [
+                        "ING008"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING014"
+                    ]
                 ]
             }
         }
@@ -3982,6 +4288,32 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from the listed ingredients. The original reference does not provide these steps or quantities."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING029"
+                    ],
+                    [
+                        "ING042"
+                    ],
+                    [
+                        "ING020"
+                    ],
+                    [
+                        "ING020"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING008"
+                    ],
+                    [
+                        "ING009"
+                    ],
+                    [
+                        "ING007"
+                    ]
                 ]
             }
         }
@@ -4259,6 +4591,26 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from the listed ingredients. The original reference does not provide these steps or quantities."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING038"
+                    ],
+                    [
+                        "ING020"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING009"
+                    ]
                 ]
             }
         }
@@ -4669,6 +5021,42 @@
                     "The source explains that hummus has a broader Eastern Mediterranean history and does not claim an exclusive national birthplace; this entry records a Lebanese-style version.",
                     "The source gives 1 teaspoon bicarbonate of soda in the ingredient list, while the method specifies using half a teaspoon during the chickpea preparation. Preserve this discrepancy for review instead of silently reconciling it.",
                     "The source lists lemon juice as 1.5 lemons rather than a measured volume."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING004"
+                    ],
+                    [
+                        "ING042"
+                    ],
+                    [
+                        "ING012"
+                    ],
+                    [
+                        "ING009"
+                    ],
+                    [
+                        "ING008"
+                    ],
+                    [
+                        "ING020"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING064",
+                        "ING043"
+                    ],
+                    [
+                        "ING003"
+                    ],
+                    [
+                        "ING004"
+                    ]
                 ]
             }
         }
@@ -5143,6 +5531,47 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from the listed ingredients. The two onion entries and two salt-and-pepper entries in the original ingredient list are preserved. Their separate uses in the method are an interpretation."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING023"
+                    ],
+                    [
+                        "ING003"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING064"
+                    ],
+                    [
+                        "ING078"
+                    ],
+                    [
+                        "ING039"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING040"
+                    ],
+                    [
+                        "ING001"
+                    ],
+                    [
+                        "ING037"
+                    ]
                 ]
             }
         }
@@ -5451,6 +5880,27 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from the listed ingredients. The divided meat is interpreted as an outer mixture and filling. The original reference does not provide these steps or quantities."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING024",
+                        "ING023"
+                    ],
+                    [
+                        "ING018"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING052"
+                    ],
+                    [
+                        "ING050"
+                    ],
+                    [
+                        "ING002"
+                    ]
                 ]
             }
         }
@@ -5733,6 +6183,26 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from the listed ingredients. No tomato, garlic, or mint has been added because these ingredients are absent from the supplied ingredient list."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING023"
+                    ],
+                    [
+                        "ING076"
+                    ],
+                    [
+                        "ING006"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING015"
+                    ]
                 ]
             }
         }
@@ -6098,6 +6568,35 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from the listed ingredients. Water is used in the dough preparation as an inferred process ingredient, but it is absent from the original ingredient list. No quantity has been assigned."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING019"
+                    ],
+                    [
+                        "ING022"
+                    ],
+                    [
+                        "ING021"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING023"
+                    ],
+                    [
+                        "ING001"
+                    ],
+                    [
+                        "ING039"
+                    ],
+                    [
+                        "ING014"
+                    ]
                 ]
             }
         }
@@ -6463,6 +6962,35 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from the listed ingredients. The original reference does not provide these steps or quantities."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING037"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING054"
+                    ],
+                    [
+                        "ING008"
+                    ],
+                    [
+                        "ING001"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING064"
+                    ],
+                    [
+                        "ING074"
+                    ],
+                    [
+                        "ING007"
+                    ]
                 ]
             }
         }
@@ -6792,6 +7320,29 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from the listed ingredients. The original ingredient entry 'basic vegetables stuffing' is preserved without inventing its individual components. Its composition requires further verification."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING055"
+                    ],
+                    [
+                        "ING001"
+                    ],
+                    [
+                        "ING009"
+                    ],
+                    [
+                        "ING020"
+                    ],
+                    [
+                        "ING048"
+                    ],
+                    [
+                        "ING008"
+                    ],
+                    [
+                        "ING028"
+                    ]
                 ]
             }
         }
@@ -7048,12 +7599,29 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from the listed ingredients. The original reference does not provide these steps or quantities. Water is used as a cooking medium and is not assigned a quantity."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING005"
+                    ],
+                    [
+                        "ING006"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING014"
+                    ]
                 ]
             }
         }
     },
     {
-        "page_content": "Recipe ID: LB019\nRecipe name: Moghrabia\nCuisine: Lebanese\nEnglish ingredients: moghrabieh, moghrabieh pearls, Lebanese moghrabieh, dry moghrabieh, chickpeas, chickpea, garbanzo beans, chick pea, chick peas, dried chickpeas, dried chickpeas (not canned), whole chickpeas, pearl onion, pearl onions, small pearl onions, vegetable oil, vegetable oils, butter, caraway, caraway seed, caraway seeds, cinnamon, ground cinnamon, cinnamon powder, cinnamon stick, cinnamon sticks, cumin, ground cumin, cumin powder, salt, sea salt flakes, black pepper, black peppercorns, ground black pepper, whole black peppercorns\nArabic ingredients: مغربية, حمص\nFrench ingredients: moghrabieh, perles de moghrabieh, pois chiches\nCanonical ingredients: moghrabieh pearls, chickpeas, pearl onion, vegetable oil, butter, caraway, cinnamon, cumin, salt, black pepper\nOriginal ingredients: Dry dough, Chick Peas, Pearl Onions, Vegetable Oil, Butter, Caraway, Ground Cinnamon, Ground Cumin, salt, black pepper\nDetailed ingredients and quantities: Dry dough; Chick Peas; Pearl Onions; Vegetable Oil; Butter; Caraway; Ground Cinnamon; Ground Cumin; salt; black pepper\nAlternative ingredients: \nInstructions: If using dried chickpeas, soak them in water and cook until tender. If already cooked, rinse and drain them. Heat the vegetable oil and butter in a large pot. Add the pearl onions and cook until softened and lightly golden. Add the caraway, ground cinnamon, ground cumin, salt, and black pepper. Stir briefly to release the spices' aroma. Add the cooked chickpeas and mix well. Prepare the moghrabieh pearls separately according to their package or preparation method, if the ingredient 'Dry dough' refers to dried moghrabieh pearls. Combine the prepared pearls with the chickpea and onion mixture. Add a little water or cooking liquid if needed to bring the dish together. Simmer briefly so the flavors combine. Serve warm.\nSources: [{\"name\": \"Lebanon Food Composition Data\", \"url\": null, \"source_type\": \"food_composition_reference\", \"used_for\": \"Dish name and ingredient list\", \"source_page\": 63}]",
+        "page_content": "Recipe ID: LB019\nRecipe name: Moghrabia\nCuisine: Lebanese\nEnglish ingredients: moghrabieh, moghrabieh pearls, Lebanese moghrabieh, dry moghrabieh, chickpeas, chickpea, garbanzo beans, chick pea, chick peas, dried chickpeas, dried chickpeas (not canned), whole chickpeas, pearl onion, pearl onions, small pearl onions, vegetable oil, vegetable oils, butter, caraway, caraway seed, caraway seeds, cinnamon, ground cinnamon, cinnamon powder, cinnamon stick, cinnamon sticks, cumin, ground cumin, cumin powder, salt, sea salt flakes, black pepper, black peppercorns, ground black pepper, whole black peppercorns\nArabic ingredients: مغربية, حمص\nFrench ingredients: moghrabieh, perles de moghrabieh, pois chiches\nCanonical ingredients: moghrabieh, chickpeas, pearl onion, vegetable oil, butter, caraway, cinnamon, cumin, salt, black pepper\nOriginal ingredients: Dry dough, Chick Peas, Pearl Onions, Vegetable Oil, Butter, Caraway, Ground Cinnamon, Ground Cumin, salt, black pepper\nDetailed ingredients and quantities: Dry dough; Chick Peas; Pearl Onions; Vegetable Oil; Butter; Caraway; Ground Cinnamon; Ground Cumin; salt; black pepper\nAlternative ingredients: \nInstructions: If using dried chickpeas, soak them in water and cook until tender. If already cooked, rinse and drain them. Heat the vegetable oil and butter in a large pot. Add the pearl onions and cook until softened and lightly golden. Add the caraway, ground cinnamon, ground cumin, salt, and black pepper. Stir briefly to release the spices' aroma. Add the cooked chickpeas and mix well. Prepare the moghrabieh pearls separately according to their package or preparation method, if the ingredient 'Dry dough' refers to dried moghrabieh pearls. Combine the prepared pearls with the chickpea and onion mixture. Add a little water or cooking liquid if needed to bring the dish together. Simmer briefly so the flavors combine. Serve warm.\nSources: [{\"name\": \"Lebanon Food Composition Data\", \"url\": null, \"source_type\": \"food_composition_reference\", \"used_for\": \"Dish name and ingredient list\", \"source_page\": 63}]",
         "metadata": {
             "id": "LB019",
             "name_en": "Moghrabia",
@@ -7180,7 +7748,7 @@
                         "unit": null,
                         "optional": false,
                         "ingredient_id": "ING080",
-                        "canonical_name": "moghrabieh pearls"
+                        "canonical_name": "moghrabieh"
                     },
                     {
                         "name": "Chick Peas",
@@ -7262,7 +7830,7 @@
                             {
                                 "original": "Dry dough",
                                 "id": "ING080",
-                                "canonical_name": "moghrabieh pearls",
+                                "canonical_name": "moghrabieh",
                                 "status": "matched"
                             }
                         ],
@@ -7450,6 +8018,38 @@
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "The source lists 'Dry dough'. It is interpreted as dry moghrabieh pearls based on the dish identity; this interpretation has not been independently verified.",
                     "Cooking instructions reconstructed from the listed ingredients. The original ingredient 'Dry dough' is preserved. Its interpretation as dried moghrabieh pearls is contextual and has not been independently verified. The preparation method should be checked against the original source."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING080"
+                    ],
+                    [
+                        "ING004"
+                    ],
+                    [
+                        "ING063"
+                    ],
+                    [
+                        "ING037"
+                    ],
+                    [
+                        "ING041"
+                    ],
+                    [
+                        "ING051"
+                    ],
+                    [
+                        "ING048"
+                    ],
+                    [
+                        "ING050"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING015"
+                    ]
                 ]
             }
         }
@@ -7819,6 +8419,32 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from the listed ingredients. The branded Piquant Post Spicy Mint blend is retained as listed; its composition has not been inferred."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING011"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING008"
+                    ],
+                    [
+                        "ING004"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING001"
+                    ],
+                    [
+                        "ING056"
+                    ],
+                    [
+                        "ING014"
+                    ]
                 ]
             }
         }
@@ -8274,6 +8900,44 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from the listed ingredients. The original reference does not provide these steps or quantities."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING057"
+                    ],
+                    [
+                        "ING006"
+                    ],
+                    [
+                        "ING046"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING078"
+                    ],
+                    [
+                        "ING015"
+                    ],
+                    [
+                        "ING047"
+                    ],
+                    [
+                        "ING048"
+                    ],
+                    [
+                        "ING049"
+                    ],
+                    [
+                        "ING050"
+                    ],
+                    [
+                        "ING037"
+                    ],
+                    [
+                        "ING014"
+                    ]
                 ]
             }
         }
@@ -8715,6 +9379,41 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from the listed ingredients. The source specifies medium fat meat without identifying the animal or cut. This uncertainty is preserved."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING006"
+                    ],
+                    [
+                        "ING046"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING078"
+                    ],
+                    [
+                        "ING015"
+                    ],
+                    [
+                        "ING047"
+                    ],
+                    [
+                        "ING048"
+                    ],
+                    [
+                        "ING049"
+                    ],
+                    [
+                        "ING050"
+                    ],
+                    [
+                        "ING037"
+                    ],
+                    [
+                        "ING014"
+                    ]
                 ]
             }
         }
@@ -9207,6 +9906,47 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from the listed ingredients. The original reference does not provide these steps or quantities."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING058"
+                    ],
+                    [
+                        "ING006"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING051"
+                    ],
+                    [
+                        "ING050"
+                    ],
+                    [
+                        "ING017"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING059"
+                    ],
+                    [
+                        "ING037"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING019"
+                    ],
+                    [
+                        "ING041"
+                    ],
+                    [
+                        "ING009"
+                    ]
                 ]
             }
         }
@@ -9592,6 +10332,35 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from the listed ingredients. The source specifies pepper without identifying its variety."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING057"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING045"
+                    ],
+                    [
+                        "ING009"
+                    ],
+                    [
+                        "ING048"
+                    ],
+                    [
+                        "ING053"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING008"
+                    ]
                 ]
             }
         }
@@ -9963,6 +10732,32 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from the listed ingredients. The source specifies meat without identifying its animal type or cut, and specifies pepper without identifying its variety."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING045"
+                    ],
+                    [
+                        "ING009"
+                    ],
+                    [
+                        "ING048"
+                    ],
+                    [
+                        "ING053"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING008"
+                    ]
                 ]
             }
         }
@@ -10403,6 +11198,43 @@
                     "The source emphasizes that parsley is the main ingredient and bulgur is used sparingly.",
                     "The heritage reference independently describes the common Lebanese ingredient pattern but does not provide exact quantities.",
                     "The source permits either seven spices or allspice; retain this as a source-defined alternative."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING003"
+                    ],
+                    [
+                        "ING027"
+                    ],
+                    [
+                        "ING018"
+                    ],
+                    [
+                        "ING001"
+                    ],
+                    [
+                        "ING044"
+                    ],
+                    [
+                        "ING009"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING074",
+                        "ING052"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING015"
+                    ],
+                    [
+                        "ING035",
+                        "ING055"
+                    ]
                 ]
             }
         }
@@ -10798,6 +11630,35 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from the listed ingredients. The source specifies meat without identifying its animal type or cut."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING077"
+                    ],
+                    [
+                        "ING001"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING003"
+                    ],
+                    [
+                        "ING027"
+                    ],
+                    [
+                        "ING009"
+                    ],
+                    [
+                        "ING006"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING014"
+                    ]
                 ]
             }
         }
@@ -11195,12 +12056,41 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from the listed ingredients. The source does not provide quantities or cooking times."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING023"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING008"
+                    ],
+                    [
+                        "ING030"
+                    ],
+                    [
+                        "ING060"
+                    ],
+                    [
+                        "ING009"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING020"
+                    ],
+                    [
+                        "ING001"
+                    ]
                 ]
             }
         }
     },
     {
-        "page_content": "Recipe ID: LB029\nRecipe name: Yakhnat Fassoulia\nCuisine: Lebanese\nEnglish ingredients: lamb, minced lamb, lamb cubed, ground lamb, lean raw lamb, lamb leg, lamb shoulder meat, white beans, white haricot beans, haricot beans, cilantro, fresh coriander, green coriander, coriander leaves, coriander, onion, onions, white onion, white onions, yellow onion, yellow onions, chopped onion, finely chopped onion, diced onion, sliced onion, large onion, large onions, small onion, red onion, red onions, medium onion, medium onions, caramelized onions, garlic, garlic cloves, garlic cloves minced, garlic cloves crushed, garlic cloves peeled, freshly peeled crushed garlic cloves, garlic clove, small garlic cloves, tomato juice, olive oil, extra virgin olive oil, extra-virgin olive oil, olive oils, regular olive oil, water, iced water, boiled water, cold water, hot water, chicken stock, chicken broth, salt, sea salt flakes, black pepper, black peppercorns, ground black pepper, whole black peppercorns\nArabic ingredients: بصل, ثوم, عصير الطماطم, عصير البندورة, زيت الزيتون, مرق الدجاج\nFrench ingredients: oignon, oignons, ail, jus de tomate, huile d'olive, bouillon de poulet\nCanonical ingredients: lamb, white beans, fresh coriander, onion, garlic, tomato juice, olive oil, water, chicken stock, salt, black pepper\nOriginal ingredients: Shoulder of lamb, fresh white haricot beans, coriander, onions, garlic cloves, tomato juice, olive oils, 500 ml water or chicken stock, salt, black pepper\nDetailed ingredients and quantities: Shoulder of lamb; fresh white haricot beans; coriander; onions; garlic cloves; tomato juice; olive oils; 500 ml water or chicken stock; salt; black pepper\nAlternative ingredients: 500 ml water or chicken stock: water OR chicken stock\nInstructions: Rinse the white beans and soak them in water until softened. Cut the lamb shoulder into pieces and chop the onions. Heat olive oil in a pot and brown the lamb. Add the onions and cook until softened. Add the garlic and coriander. Add the tomato juice and stir. Add the soaked beans and the listed water or chicken stock. Season with salt and black pepper. Bring to a boil, then reduce the heat. Cover and simmer until the lamb and beans are fully tender. Check the liquid during cooking and add more water if needed. Serve warm.\nSources: [{\"name\": \"Lebanon Food Composition Data\", \"url\": null, \"source_type\": \"food_composition_reference\", \"used_for\": \"Dish name and ingredient list\", \"source_page\": 63}]",
+        "page_content": "Recipe ID: LB029\nRecipe name: Yakhnat Fassoulia\nCuisine: Lebanese\nEnglish ingredients: lamb, minced lamb, lamb cubed, ground lamb, lean raw lamb, lamb leg, lamb shoulder meat, white beans, white haricot beans, haricot beans, cilantro, fresh coriander, green coriander, coriander leaves, coriander, onion, onions, white onion, white onions, yellow onion, yellow onions, chopped onion, finely chopped onion, diced onion, sliced onion, large onion, large onions, small onion, red onion, red onions, medium onion, medium onions, caramelized onions, garlic, garlic cloves, garlic cloves minced, garlic cloves crushed, garlic cloves peeled, freshly peeled crushed garlic cloves, garlic clove, small garlic cloves, tomato juice, olive oil, extra virgin olive oil, extra-virgin olive oil, olive oils, regular olive oil, water, iced water, boiled water, cold water, hot water, chicken stock, chicken broth, salt, sea salt flakes, black pepper, black peppercorns, ground black pepper, whole black peppercorns\nArabic ingredients: بصل, ثوم, عصير الطماطم, عصير البندورة, زيت الزيتون, مرق الدجاج\nFrench ingredients: oignon, oignons, ail, jus de tomate, huile d'olive, bouillon de poulet\nCanonical ingredients: lamb, white beans, fresh coriander, onion, garlic, tomato juice, olive oil, water, chicken stock, salt, black pepper, cilantro\nOriginal ingredients: Shoulder of lamb, fresh white haricot beans, coriander, onions, garlic cloves, tomato juice, olive oils, 500 ml water or chicken stock, salt, black pepper\nDetailed ingredients and quantities: Shoulder of lamb; fresh white haricot beans; coriander; onions; garlic cloves; tomato juice; olive oils; 500 ml water or chicken stock; salt; black pepper\nAlternative ingredients: 500 ml water or chicken stock: water OR chicken stock\nInstructions: Rinse the white beans and soak them in water until softened. Cut the lamb shoulder into pieces and chop the onions. Heat olive oil in a pot and brown the lamb. Add the onions and cook until softened. Add the garlic and coriander. Add the tomato juice and stir. Add the soaked beans and the listed water or chicken stock. Season with salt and black pepper. Bring to a boil, then reduce the heat. Cover and simmer until the lamb and beans are fully tender. Check the liquid during cooking and add more water if needed. Serve warm.\nSources: [{\"name\": \"Lebanon Food Composition Data\", \"url\": null, \"source_type\": \"food_composition_reference\", \"used_for\": \"Dish name and ingredient list\", \"source_page\": 63}]",
         "metadata": {
             "id": "LB029",
             "name_en": "Yakhnat Fassoulia",
@@ -11348,7 +12238,7 @@
                         "unit": null,
                         "optional": false,
                         "ingredient_id": "ING030",
-                        "canonical_name": "fresh coriander"
+                        "canonical_name": "cilantro"
                     },
                     {
                         "name": "onions",
@@ -11607,12 +12497,42 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from the listed ingredients. The source gives water or chicken stock as alternatives; both options are preserved."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING023"
+                    ],
+                    [
+                        "ING062"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING008"
+                    ],
+                    [
+                        "ING078"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING020",
+                        "ING079"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING015"
+                    ]
                 ]
             }
         }
     },
     {
-        "page_content": "Recipe ID: LB030\nRecipe name: Yakhnat Mouloukhia\nCuisine: Lebanese\nEnglish ingredients: molokhia, mouloukhia, chicken, chicken breast, breast chicken, rice, basmati rice, short-grain rice, short grain rice, medium-grain rice, cilantro, fresh coriander, green coriander, coriander leaves, coriander, garlic, garlic cloves, garlic cloves minced, garlic cloves crushed, garlic cloves peeled, freshly peeled crushed garlic cloves, garlic clove, small garlic cloves, onion, onions, white onion, white onions, yellow onion, yellow onions, chopped onion, finely chopped onion, diced onion, sliced onion, large onion, large onions, small onion, red onion, red onions, medium onion, medium onions, caramelized onions, shallot, shallots, pita bread, pitta bread, pita, fried pita bread pieces, fried pita bread, toasted pita bread, vinegar, red vinegar, lemon, lemons, lemon juice, juice of lemon, juice of lemons, freshly squeezed lemon juice, vegetable oil, vegetable oils, salt, sea salt flakes\nArabic ingredients: رز, أرز, ثوم, بصل, ليمون, حامض\nFrench ingredients: riz, ail, oignon, oignons, citron, citrons\nCanonical ingredients: molokhia, chicken, rice, fresh coriander, garlic, onion, shallot, pita bread, vinegar, lemon, vegetable oil, salt\nOriginal ingredients: Mouloukhia, free-range chicken, basmati rice, coriander, garlic cloves, onion, shallots, pitta bread, vinegar, juice of lemons, vegetable oil, salt\nDetailed ingredients and quantities: Mouloukhia; free-range chicken; basmati rice; coriander; garlic cloves; onion; shallots; pitta bread; vinegar; juice of lemons; vegetable oil; salt\nAlternative ingredients: \nInstructions: Clean and prepare the chicken. Place it in a pot with water, onion, and salt. Simmer until the chicken is fully cooked. Remove the chicken and strain the broth, reserving it. Prepare the molokhia according to its form: wash and chop fresh leaves, or prepare dried leaves as appropriate. Add the molokhia to the reserved chicken broth. Simmer gently until the molokhia is cooked. Chop the garlic, coriander, and shallots. Heat vegetable oil in a pan and sauté the shallots until softened. Add the garlic and coriander and cook briefly until fragrant. Stir this garlic-coriander mixture into the molokhia. Add lemon juice and vinegar, adjusting according to the recipe's taste. Cook the basmati rice separately until tender. Cut the pita bread into pieces and toast or fry until crisp. Serve the molokhia with the chicken, rice, and pita bread.\nSources: [{\"name\": \"Lebanon Food Composition Data\", \"url\": null, \"source_type\": \"food_composition_reference\", \"used_for\": \"Dish name and ingredient list\", \"source_page\": 63}]",
+        "page_content": "Recipe ID: LB030\nRecipe name: Yakhnat Mouloukhia\nCuisine: Lebanese\nEnglish ingredients: molokhia, mouloukhia, chicken, chicken breast, breast chicken, rice, basmati rice, short-grain rice, short grain rice, medium-grain rice, cilantro, fresh coriander, green coriander, coriander leaves, coriander, garlic, garlic cloves, garlic cloves minced, garlic cloves crushed, garlic cloves peeled, freshly peeled crushed garlic cloves, garlic clove, small garlic cloves, onion, onions, white onion, white onions, yellow onion, yellow onions, chopped onion, finely chopped onion, diced onion, sliced onion, large onion, large onions, small onion, red onion, red onions, medium onion, medium onions, caramelized onions, shallot, shallots, pita bread, pitta bread, pita, fried pita bread pieces, fried pita bread, toasted pita bread, vinegar, red vinegar, lemon, lemons, lemon juice, juice of lemon, juice of lemons, freshly squeezed lemon juice, vegetable oil, vegetable oils, salt, sea salt flakes\nArabic ingredients: رز, أرز, ثوم, بصل, ليمون, حامض\nFrench ingredients: riz, ail, oignon, oignons, citron, citrons\nCanonical ingredients: molokhia, chicken, rice, fresh coriander, garlic, onion, shallot, pita bread, vinegar, lemon, vegetable oil, salt, cilantro\nOriginal ingredients: Mouloukhia, free-range chicken, basmati rice, coriander, garlic cloves, onion, shallots, pitta bread, vinegar, juice of lemons, vegetable oil, salt\nDetailed ingredients and quantities: Mouloukhia; free-range chicken; basmati rice; coriander; garlic cloves; onion; shallots; pitta bread; vinegar; juice of lemons; vegetable oil; salt\nAlternative ingredients: \nInstructions: Clean and prepare the chicken. Place it in a pot with water, onion, and salt. Simmer until the chicken is fully cooked. Remove the chicken and strain the broth, reserving it. Prepare the molokhia according to its form: wash and chop fresh leaves, or prepare dried leaves as appropriate. Add the molokhia to the reserved chicken broth. Simmer gently until the molokhia is cooked. Chop the garlic, coriander, and shallots. Heat vegetable oil in a pan and sauté the shallots until softened. Add the garlic and coriander and cook briefly until fragrant. Stir this garlic-coriander mixture into the molokhia. Add lemon juice and vinegar, adjusting according to the recipe's taste. Cook the basmati rice separately until tender. Cut the pita bread into pieces and toast or fry until crisp. Serve the molokhia with the chicken, rice, and pita bread.\nSources: [{\"name\": \"Lebanon Food Composition Data\", \"url\": null, \"source_type\": \"food_composition_reference\", \"used_for\": \"Dish name and ingredient list\", \"source_page\": 63}]",
         "metadata": {
             "id": "LB030",
             "name_en": "Yakhnat Mouloukhia",
@@ -11779,7 +12699,7 @@
                         "unit": null,
                         "optional": false,
                         "ingredient_id": "ING030",
-                        "canonical_name": "fresh coriander"
+                        "canonical_name": "cilantro"
                     },
                     {
                         "name": "garlic cloves",
@@ -12078,6 +12998,41 @@
                     "Unresolved ingredient mappings require review.",
                     "This record can be used for ingredient matching, but not exact quantity calculations.",
                     "Cooking instructions reconstructed from the listed ingredients. The source does not specify whether the molokhia is fresh or dried."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING061"
+                    ],
+                    [
+                        "ING057"
+                    ],
+                    [
+                        "ING006"
+                    ],
+                    [
+                        "ING008"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING065"
+                    ],
+                    [
+                        "ING034"
+                    ],
+                    [
+                        "ING045"
+                    ],
+                    [
+                        "ING009"
+                    ],
+                    [
+                        "ING037"
+                    ],
+                    [
+                        "ING014"
+                    ]
                 ]
             }
         }
@@ -12424,6 +13379,35 @@
                     "Use meat specifically handled and prepared for raw consumption, maintain strict refrigeration and hygiene, and serve immediately.",
                     "Avoid serving raw meat to pregnant people, young children, older adults and immunocompromised people.",
                     "The meat type and ingredient quantities require source verification."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING023"
+                    ],
+                    [
+                        "ING018"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING015"
+                    ],
+                    [
+                        "ING052"
+                    ],
+                    [
+                        "ING050"
+                    ],
+                    [
+                        "ING027"
+                    ],
+                    [
+                        "ING007"
+                    ]
                 ]
             }
         }
@@ -12784,6 +13768,35 @@
                     "Unmatched ingredients require manual review.",
                     "The shell and filling quantities require source verification.",
                     "Frying temperature and cooking duration have not been source-verified."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING018"
+                    ],
+                    [
+                        "ING024"
+                    ],
+                    [
+                        "ING023"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING017"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING015"
+                    ],
+                    [
+                        "ING052"
+                    ],
+                    [
+                        "ING037"
+                    ]
                 ]
             }
         }
@@ -13189,6 +14202,38 @@
                     "This recipe combines reconstructed kibbeh preparation with a yogurt sauce.",
                     "The exact yogurt quantity, thickening method and cooking times require source verification.",
                     "Kibbeh shells are a composite preparation. They remain needs_review until their component ingredients and quantities are explicitly modeled."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING023"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING017"
+                    ],
+                    [
+                        "ING025"
+                    ],
+                    [
+                        "ING081"
+                    ],
+                    [
+                        "ING008"
+                    ],
+                    [
+                        "ING030"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING015"
+                    ],
+                    [
+                        "ING028"
+                    ]
                 ]
             }
         }
@@ -13595,6 +14640,38 @@
                     "Exact citrus proportions and the method for preparing the sauce require source verification.",
                     "Do not substitute ordinary orange juice for bitter orange without documenting the substitution.",
                     "Kibbeh shells are a composite preparation. They remain needs_review until their component ingredients and quantities are explicitly modeled."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING012"
+                    ],
+                    [
+                        "ING082"
+                    ],
+                    [
+                        "ING009"
+                    ],
+                    [
+                        "ING083"
+                    ],
+                    [
+                        "ING084"
+                    ],
+                    [
+                        "ING004"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING017"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING015"
+                    ]
                 ]
             }
         }
@@ -13992,6 +15069,38 @@
                     "Unmatched ingredients require manual review.",
                     "The dough and filling quantities require source verification.",
                     "The cooking method and pastry dimensions should be checked against the selected source."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING019"
+                    ],
+                    [
+                        "ING020"
+                    ],
+                    [
+                        "ING037"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING024"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING017"
+                    ],
+                    [
+                        "ING074"
+                    ],
+                    [
+                        "ING015"
+                    ],
+                    [
+                        "ING009"
+                    ]
                 ]
             }
         }
@@ -14278,6 +15387,30 @@
                     "Source: https://engbench.com/recipe.php?r=sambousek-jibneh",
                     "The source allows Akkawi or Halloumi; these are alternatives, not separate required ingredients.",
                     "Ingredient normalization review required for: warm water"
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING019"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING020"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING085",
+                        "ING086"
+                    ],
+                    [
+                        "ING003"
+                    ],
+                    [
+                        "ING037"
+                    ]
                 ]
             }
         }
@@ -14586,6 +15719,32 @@
                     "Oven temperature and cooking time are taken from the referenced method.",
                     "Ingredient normalization review required for: warm water",
                     "Zaatar blend is treated as a composite pantry ingredient; its spice components are not expanded in this dataset."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING019"
+                    ],
+                    [
+                        "ING021"
+                    ],
+                    [
+                        "ING022"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING020"
+                    ],
+                    [
+                        "ING087"
+                    ],
+                    [
+                        "ING007"
+                    ]
                 ]
             }
         }
@@ -14899,6 +16058,33 @@
                     "The source specifies a short baking time of approximately 7 minutes.",
                     "The method wording has been summarized; exact oven settings should be checked against the source before treating this as a fully transcribed method.",
                     "Ingredient normalization review required for: bread flour, lukewarm water"
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING019"
+                    ],
+                    [
+                        "ING020"
+                    ],
+                    [
+                        "ING021"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING022"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING085"
+                    ],
+                    [
+                        "ING037",
+                        "ING007"
+                    ]
                 ]
             }
         }
@@ -15218,6 +16404,29 @@
                     "The source says meat but does not specify whether it is beef or lamb. Do not normalize this generic meat entry to either one without further evidence.",
                     "The source describes the recipe as making 1 kg of Sfihha; serving count is not specified.",
                     "Ingredient normalization review required for: meat, pepper"
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING019"
+                    ],
+                    [
+                        "ING020"
+                    ],
+                    [
+                        "ING022"
+                    ],
+                    [
+                        "ING021"
+                    ],
+                    [
+                        "ING001"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING014"
+                    ]
                 ]
             }
         }
@@ -15534,6 +16743,32 @@
                     "Chicken must be cooked thoroughly; use a food thermometer to confirm a safe internal temperature of 74°C.",
                     "Ingredient normalization review required for: boneless chicken breasts, plain milk yogurt",
                     "Tawook spice mix is treated as a composite pantry ingredient; its spice components are not expanded in this dataset."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING057"
+                    ],
+                    [
+                        "ING025"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING009"
+                    ],
+                    [
+                        "ING008"
+                    ],
+                    [
+                        "ING056"
+                    ],
+                    [
+                        "ING088"
+                    ],
+                    [
+                        "ING014"
+                    ]
                 ]
             }
         }
@@ -15930,7 +17165,8 @@
                     "Grilling time depends on the thickness of the kafta portions.",
                     "Source: https://gurmestan.com/en/recipes/kafta-lubnan/",
                     "Ingredient normalization pending."
-                ]
+                ],
+                "ingredient_groups": []
             }
         }
     },
@@ -16196,7 +17432,8 @@
                     "Roasting time is approximate and depends on potato size.",
                     "Source: https://www.sbs.com.au/food/recipe/spicy-lebanese-potatoes-batata-harra/5f9fu4iyj",
                     "Ingredient normalization pending."
-                ]
+                ],
+                "ingredient_groups": []
             }
         }
     },
@@ -16704,7 +17941,8 @@
                     "Confirm the dish naming and regional interpretation before marking fully verified.",
                     "Source: https://cookpad.com/eng/recipes/5098376",
                     "Ingredient normalization pending."
-                ]
+                ],
+                "ingredient_groups": []
             }
         }
     },
@@ -17168,7 +18406,8 @@
                     "Total time excludes overnight soaking and the eggplant resting period.",
                     "Source: https://www.sbs.com.au/food/the-cook-up-with-adam-liaw/recipe/eggplant-fatteh-fatteh-bi-batenjan/vau7qfx0q",
                     "Ingredient normalization pending."
-                ]
+                ],
+                "ingredient_groups": []
             }
         }
     },
@@ -17452,19 +18691,25 @@
                     "Cooking-time discrepancy preserved for review.",
                     "Source: https://zaatarandzaytoun.com/mujadara-three-ways/",
                     "Ingredient normalization pending."
-                ]
+                ],
+                "ingredient_groups": []
             }
         }
     },
     {
-        "page_content": "Recipe ID: LB046\nRecipe name: Freekeh with Chicken\nCuisine: Lebanese\nEnglish ingredients: chicken, chicken breast, breast chicken, freekeh, onion, onions, white onion, white onions, yellow onion, yellow onions, chopped onion, finely chopped onion, diced onion, sliced onion, large onion, large onions, small onion, red onion, red onions, medium onion, medium onions, caramelized onions, olive oil, extra virgin olive oil, extra-virgin olive oil, olive oils, regular olive oil, salt, sea salt flakes, black pepper, black peppercorns, ground black pepper, whole black peppercorns, water, iced water, boiled water, cold water, hot water\nArabic ingredients: بصل, زيت الزيتون\nFrench ingredients: oignon, oignons, huile d'olive\nCanonical ingredients: chicken, freekeh, onion, olive oil, salt, black pepper, water\nOriginal ingredients: chicken breast, freekeh, onions, olive oil, salt, black pepper, water\nDetailed ingredients and quantities: chicken breast— 800 g; freekeh— 600 g; onions— 5 pieces; olive oil— 4 tablespoons; salt; black pepper; water\nAlternative ingredients: \nInstructions: Wash the freekeh thoroughly several times to remove sand and impurities. Do not soak it, to preserve its smoky flavor. Cut the chicken breasts into large pieces. Heat two tablespoons of olive oil and sauté the chicken for about five minutes until lightly browned. Finely chop the onions and sauté them in the remaining two tablespoons of olive oil for about ten minutes without browning. Add the freekeh and chicken to the onions. Season with salt and black pepper. Add enough water to cover the freekeh by approximately two finger widths. Bring to a boil, then cook over low heat for about 40 minutes until the chicken and freekeh are cooked and creamy. Serve hot.\nArabic recipe name: فريكة بالدجاج\nSources: [\"https://today.lorientlejour.com/cooking-food-lebanon/1485648/\"]",
+        "page_content": "Recipe ID: LB046\nRecipe name: Freekeh with Chicken\nCuisine: Lebanese\nEnglish ingredients: chicken, chicken breast, breast chicken, freekeh, onion, onions, white onion, white onions, yellow onion, yellow onions, chopped onion, finely chopped onion, diced onion, sliced onion, large onion, large onions, small onion, red onion, red onions, medium onion, medium onions, caramelized onions, olive oil, extra virgin olive oil, extra-virgin olive oil, olive oils, regular olive oil, salt, sea salt flakes, black pepper, black peppercorns, ground black pepper, whole black peppercorns, water, iced water, boiled water, cold water, hot water\nArabic ingredients: بصل, زيت الزيتون\nFrench ingredients: oignon, oignons, huile d'olive\nCanonical ingredients: chicken, freekeh, onion, olive oil, salt, black pepper, water\nOriginal ingredients: chicken breast, freekeh, onions, olive oil, salt, black pepper, water\nDetailed ingredients and quantities: chicken breast— 800 g; freekeh— 600 g; onions— 5 pieces; olive oil— 4 tablespoons; salt; black pepper; water\nAlternative ingredients: \nInstructions: Wash the freekeh thoroughly several times to remove sand and impurities. Do not soak it, to preserve its smoky flavor. Cut the chicken breasts into large pieces. Heat two tablespoons of olive oil and sauté the chicken for about five minutes until lightly browned. Finely chop the onions and sauté them in the remaining two tablespoons of olive oil for about ten minutes without browning. Add the freekeh and chicken to the onions. Season with salt and black pepper. Add enough water to cover the freekeh by approximately two finger widths. Bring to a boil, then cook over low heat for about 40 minutes until the chicken and freekeh are cooked and creamy. Serve hot.\nArabic recipe name: فريكة بالدجاج\nSources: [{\"name\": \"Source URL\", \"url\": \"https://today.lorientlejour.com/cooking-food-lebanon/1485648/\", \"source_type\": \"published_recipe\", \"used_for\": \"Recipe ingredients and preparation\"}]",
         "metadata": {
             "id": "LB046",
             "name_en": "Freekeh with Chicken",
             "name_ar": "فريكة بالدجاج",
             "cuisine": "Lebanese",
             "source": [
-                "https://today.lorientlejour.com/cooking-food-lebanon/1485648/"
+                {
+                    "name": "Source URL",
+                    "url": "https://today.lorientlejour.com/cooking-food-lebanon/1485648/",
+                    "source_type": "published_recipe",
+                    "used_for": "Recipe ingredients and preparation"
+                }
             ],
             "ingredient_ids": [
                 "ING057",
@@ -17729,26 +18974,59 @@
                     }
                 ],
                 "source": [
-                    "https://today.lorientlejour.com/cooking-food-lebanon/1485648/"
+                    {
+                        "name": "Source URL",
+                        "url": "https://today.lorientlejour.com/cooking-food-lebanon/1485648/",
+                        "source_type": "published_recipe",
+                        "used_for": "Recipe ingredients and preparation"
+                    }
                 ],
                 "verification_status": "instructions_reconstructed_source_not_original",
                 "notes": [
                     "Adapted from the recipe attributed to Kamal Mouzawak's book Manger libanais.",
                     "The source gives no exact water quantity. The method specifies covering the freekeh by two finger widths.",
                     "Salt and black pepper quantities are unspecified in the source."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING057"
+                    ],
+                    [
+                        "ING092"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING015"
+                    ],
+                    [
+                        "ING020"
+                    ]
                 ]
             }
         }
     },
     {
-        "page_content": "Recipe ID: LB047\nRecipe name: Lebanese Peas and Carrots Stew\nCuisine: Lebanese\nEnglish ingredients: sunflower oil, onion, onions, white onion, white onions, yellow onion, yellow onions, chopped onion, finely chopped onion, diced onion, sliced onion, large onion, large onions, small onion, red onion, red onions, medium onion, medium onions, caramelized onions, garlic, garlic cloves, garlic cloves minced, garlic cloves crushed, garlic cloves peeled, freshly peeled crushed garlic cloves, garlic clove, small garlic cloves, lamb, minced lamb, lamb cubed, ground lamb, lean raw lamb, lamb leg, lamb shoulder meat, cinnamon, ground cinnamon, cinnamon powder, cinnamon stick, cinnamon sticks, water, iced water, boiled water, cold water, hot water, peas, green peas, frozen peas, carrot, carrots, large carrot, tomato sauce, salt, sea salt flakes, black pepper, black peppercorns, ground black pepper, whole black peppercorns, allspice, all spice, curry powder, tomato paste\nArabic ingredients: بصل, ثوم\nFrench ingredients: oignon, oignons, ail\nCanonical ingredients: sunflower oil, onion, garlic, lamb, cinnamon, water, peas, carrot, tomato sauce, salt, black pepper, allspice, curry powder, tomato paste\nOriginal ingredients: sunflower oil, medium onions, small garlic cloves, lamb leg or shoulder meat, cinnamon, hot water, frozen peas, carrots, tomato sauce, salt, black pepper, allspice, curry powder, tomato paste\nDetailed ingredients and quantities: sunflower oil— 50 ml; medium onions— 2 pieces; small garlic cloves— 10 pieces; lamb leg or shoulder meat— 500 g; cinnamon— 1 teaspoon; hot water— 0.5 litre; frozen peas— 500 g; carrots— 250 g; tomato sauce— 500 ml; salt— 1.5 teaspoons; black pepper— 0.25 teaspoon; allspice— 0.25 teaspoon; curry powder— 2 teaspoons; tomato paste— 2 heaped tablespoons\nAlternative ingredients: \nInstructions: Heat the sunflower oil in a pressure cooker over medium-high heat. Sauté the chopped onions and sliced garlic for about five minutes until softened and golden. Add the lamb cubes and cinnamon. Brown the meat for approximately five to ten minutes, stirring regularly. Add the hot water, close the pressure cooker, and cook according to its manufacturer's instructions over medium-low heat for about twenty minutes. In a separate large pot, combine the frozen peas, carrots, tomato sauce, tomato paste, salt, black pepper, allspice and curry powder. Carefully open the pressure cooker and transfer the meat together with its cooking liquid into the vegetable pot. Bring to a boil, then reduce the heat, cover and cook for about twenty minutes until the vegetables are tender. Remove the lid and simmer for approximately ten more minutes until the sauce thickens slightly. Serve hot, traditionally with rice.\nArabic recipe name: يخنة البازيلاء والجزر\nSources: [\"https://dinas-kitchen.com/2025/10/24/yachnet-bazella-w-jazzar-lamb-stew-with-peas-and-carrots/\"]",
+        "page_content": "Recipe ID: LB047\nRecipe name: Lebanese Peas and Carrots Stew\nCuisine: Lebanese\nEnglish ingredients: sunflower oil, onion, onions, white onion, white onions, yellow onion, yellow onions, chopped onion, finely chopped onion, diced onion, sliced onion, large onion, large onions, small onion, red onion, red onions, medium onion, medium onions, caramelized onions, garlic, garlic cloves, garlic cloves minced, garlic cloves crushed, garlic cloves peeled, freshly peeled crushed garlic cloves, garlic clove, small garlic cloves, lamb, minced lamb, lamb cubed, ground lamb, lean raw lamb, lamb leg, lamb shoulder meat, cinnamon, ground cinnamon, cinnamon powder, cinnamon stick, cinnamon sticks, water, iced water, boiled water, cold water, hot water, peas, green peas, frozen peas, carrot, carrots, large carrot, tomato sauce, salt, sea salt flakes, black pepper, black peppercorns, ground black pepper, whole black peppercorns, allspice, all spice, curry powder, tomato paste\nArabic ingredients: بصل, ثوم\nFrench ingredients: oignon, oignons, ail\nCanonical ingredients: sunflower oil, onion, garlic, lamb, cinnamon, water, peas, carrot, tomato sauce, salt, black pepper, allspice, curry powder, tomato paste\nOriginal ingredients: sunflower oil, medium onions, small garlic cloves, lamb leg or shoulder meat, cinnamon, hot water, frozen peas, carrots, tomato sauce, salt, black pepper, allspice, curry powder, tomato paste\nDetailed ingredients and quantities: sunflower oil— 50 ml; medium onions— 2 pieces; small garlic cloves— 10 pieces; lamb leg or shoulder meat— 500 g; cinnamon— 1 teaspoon; hot water— 0.5 litre; frozen peas— 500 g; carrots— 250 g; tomato sauce— 500 ml; salt— 1.5 teaspoons; black pepper— 0.25 teaspoon; allspice— 0.25 teaspoon; curry powder— 2 teaspoons; tomato paste— 2 heaped tablespoons\nAlternative ingredients: \nInstructions: Heat the sunflower oil in a pressure cooker over medium-high heat. Sauté the chopped onions and sliced garlic for about five minutes until softened and golden. Add the lamb cubes and cinnamon. Brown the meat for approximately five to ten minutes, stirring regularly. Add the hot water, close the pressure cooker, and cook according to its manufacturer's instructions over medium-low heat for about twenty minutes. In a separate large pot, combine the frozen peas, carrots, tomato sauce, tomato paste, salt, black pepper, allspice and curry powder. Carefully open the pressure cooker and transfer the meat together with its cooking liquid into the vegetable pot. Bring to a boil, then reduce the heat, cover and cook for about twenty minutes until the vegetables are tender. Remove the lid and simmer for approximately ten more minutes until the sauce thickens slightly. Serve hot, traditionally with rice.\nArabic recipe name: يخنة البازيلاء والجزر\nSources: [{\"name\": \"Source URL\", \"url\": \"https://dinas-kitchen.com/2025/10/24/yachnet-bazella-w-jazzar-lamb-stew-with-peas-and-carrots/\", \"source_type\": \"published_recipe\", \"used_for\": \"Recipe ingredients and preparation\"}]",
         "metadata": {
             "id": "LB047",
             "name_en": "Lebanese Peas and Carrots Stew",
             "name_ar": "يخنة البازيلاء والجزر",
             "cuisine": "Lebanese",
             "source": [
-                "https://dinas-kitchen.com/2025/10/24/yachnet-bazella-w-jazzar-lamb-stew-with-peas-and-carrots/"
+                {
+                    "name": "Source URL",
+                    "url": "https://dinas-kitchen.com/2025/10/24/yachnet-bazella-w-jazzar-lamb-stew-with-peas-and-carrots/",
+                    "source_type": "published_recipe",
+                    "used_for": "Recipe ingredients and preparation"
+                }
             ],
             "ingredient_ids": [
                 "ING072",
@@ -18220,26 +19498,80 @@
                     }
                 ],
                 "source": [
-                    "https://dinas-kitchen.com/2025/10/24/yachnet-bazella-w-jazzar-lamb-stew-with-peas-and-carrots/"
+                    {
+                        "name": "Source URL",
+                        "url": "https://dinas-kitchen.com/2025/10/24/yachnet-bazella-w-jazzar-lamb-stew-with-peas-and-carrots/",
+                        "source_type": "published_recipe",
+                        "used_for": "Recipe ingredients and preparation"
+                    }
                 ],
                 "verification_status": "instructions_reconstructed_source_not_original",
                 "notes": [
                     "The source uses lamb from the leg or shoulder.",
                     "The source describes pressure-cooker preparation for the meat.",
                     "The recipe is also described as adaptable to beef."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING072"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING008"
+                    ],
+                    [
+                        "ING023"
+                    ],
+                    [
+                        "ING048"
+                    ],
+                    [
+                        "ING020"
+                    ],
+                    [
+                        "ING093"
+                    ],
+                    [
+                        "ING046"
+                    ],
+                    [
+                        "ING094"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING015"
+                    ],
+                    [
+                        "ING052"
+                    ],
+                    [
+                        "ING095"
+                    ],
+                    [
+                        "ING056"
+                    ]
                 ]
             }
         }
     },
     {
-        "page_content": "Recipe ID: LB048\nRecipe name: Lebanese Spinach Stew\nCuisine: Lebanese\nEnglish ingredients: spinach, fresh spinach, frozen spinach, frozen leaf spinach, olive oil, extra virgin olive oil, extra-virgin olive oil, olive oils, regular olive oil, pine nuts, pine nut, pines nuts, onion, onions, white onion, white onions, yellow onion, yellow onions, chopped onion, finely chopped onion, diced onion, sliced onion, large onion, large onions, small onion, red onion, red onions, medium onion, medium onions, caramelized onions, beef, ground beef, minced beef, lean minced beef, lamb, minced lamb, lamb cubed, ground lamb, lean raw lamb, lamb leg, lamb shoulder meat, seven spices, Lebanese seven spices, Lebanese mixed spices, baharat, black pepper, black peppercorns, ground black pepper, whole black peppercorns, salt, sea salt flakes, chicken stock, chicken broth, water, iced water, boiled water, cold water, hot water, garlic, garlic cloves, garlic cloves minced, garlic cloves crushed, garlic cloves peeled, freshly peeled crushed garlic cloves, garlic clove, small garlic cloves, cilantro, fresh coriander, green coriander, coriander leaves, coriander, lemon, lemons, lemon juice, juice of lemon, juice of lemons, freshly squeezed lemon juice, chili flakes, chilli flakes\nArabic ingredients: زيت الزيتون, بصل, بهارات سبعة, البهارات السبعة, مرق الدجاج, ثوم, ليمون, حامض\nFrench ingredients: huile d'olive, oignon, oignons, sept épices, mélange de sept épices, bouillon de poulet, ail, citron, citrons\nCanonical ingredients: spinach, olive oil, pine nuts, onion, beef, lamb, seven spices, black pepper, salt, chicken stock, water, garlic, cilantro, lemon, chili flakes\nOriginal ingredients: fresh spinach or frozen leaf spinach, olive oil, pine nuts, large onion, ground beef or lamb, seven spices, black pepper, salt, chicken or vegetable stock or water, garlic cloves, fresh coriander, lemon juice, chili flakes\nDetailed ingredients and quantities: fresh spinach or frozen leaf spinach; olive oil— 3 tablespoons; pine nuts— 40 g; large onion— 1 piece; ground beef or lamb— 400 g; seven spices— 1.5 teaspoons; black pepper— 0.5 teaspoon; salt— 1.25 teaspoons; chicken or vegetable stock or water— 750 ml; garlic cloves— 6 pieces; fresh coriander— 1 bunch; lemon juice— 1.5 lemons; chili flakes [Optional]\nAlternative ingredients: ground beef or lamb: ground beef OR ground lamb; chicken or vegetable stock or water: chicken stock OR vegetable stock OR water\nInstructions: If using fresh spinach, remove thick stems, wash the leaves thoroughly and roughly chop them. If using frozen spinach, thaw it and squeeze out some excess water. Heat one tablespoon of olive oil in a heavy pot over medium-low heat. Toast the pine nuts for three to four minutes until golden, then remove and set aside. Add another tablespoon of olive oil. Cook the chopped onion with a pinch of salt for six to eight minutes until soft and lightly golden. Add the ground meat and cook for five to six minutes, breaking it apart, until browned. Stir in the seven spices, black pepper and one teaspoon of salt. Add the spinach gradually, stirring until each batch wilts. Pour in the stock or water. Bring to a boil, then simmer uncovered for twelve to fifteen minutes until the spinach is tender. In a separate pan, heat the remaining olive oil. Cook the crushed garlic for about one minute, then add the chopped coriander and optional chili flakes. Stir until fragrant. Stir the garlic and coriander mixture and lemon juice into the stew. Simmer for another three minutes and adjust the seasoning. Serve hot with vermicelli rice and toasted pine nuts.\nArabic recipe name: يخنة السبانخ\nSources: [\"https://www.madeinliban.com/how-to-make-lebanese-spinach-stew/\"]",
+        "page_content": "Recipe ID: LB048\nRecipe name: Lebanese Spinach Stew\nCuisine: Lebanese\nEnglish ingredients: spinach, fresh spinach, frozen spinach, frozen leaf spinach, olive oil, extra virgin olive oil, extra-virgin olive oil, olive oils, regular olive oil, pine nuts, pine nut, pines nuts, onion, onions, white onion, white onions, yellow onion, yellow onions, chopped onion, finely chopped onion, diced onion, sliced onion, large onion, large onions, small onion, red onion, red onions, medium onion, medium onions, caramelized onions, beef, ground beef, minced beef, lean minced beef, lamb, minced lamb, lamb cubed, ground lamb, lean raw lamb, lamb leg, lamb shoulder meat, seven spices, Lebanese seven spices, Lebanese mixed spices, baharat, black pepper, black peppercorns, ground black pepper, whole black peppercorns, salt, sea salt flakes, chicken stock, chicken broth, water, iced water, boiled water, cold water, hot water, garlic, garlic cloves, garlic cloves minced, garlic cloves crushed, garlic cloves peeled, freshly peeled crushed garlic cloves, garlic clove, small garlic cloves, cilantro, fresh coriander, green coriander, coriander leaves, coriander, lemon, lemons, lemon juice, juice of lemon, juice of lemons, freshly squeezed lemon juice, chili flakes, chilli flakes\nArabic ingredients: زيت الزيتون, بصل, بهارات سبعة, البهارات السبعة, مرق الدجاج, ثوم, ليمون, حامض\nFrench ingredients: huile d'olive, oignon, oignons, sept épices, mélange de sept épices, bouillon de poulet, ail, citron, citrons\nCanonical ingredients: spinach, olive oil, pine nuts, onion, beef, lamb, seven spices, black pepper, salt, chicken stock, water, garlic, cilantro, lemon, chili flakes\nOriginal ingredients: fresh spinach or frozen leaf spinach, olive oil, pine nuts, large onion, ground beef or lamb, seven spices, black pepper, salt, chicken or vegetable stock or water, garlic cloves, fresh coriander, lemon juice, chili flakes\nDetailed ingredients and quantities: fresh spinach or frozen leaf spinach; olive oil— 3 tablespoons; pine nuts— 40 g; large onion— 1 piece; ground beef or lamb— 400 g; seven spices— 1.5 teaspoons; black pepper— 0.5 teaspoon; salt— 1.25 teaspoons; chicken or vegetable stock or water— 750 ml; garlic cloves— 6 pieces; fresh coriander— 1 bunch; lemon juice— 1.5 lemons; chili flakes [Optional]\nAlternative ingredients: ground beef or lamb: ground beef OR ground lamb; chicken or vegetable stock or water: chicken stock OR vegetable stock OR water\nInstructions: If using fresh spinach, remove thick stems, wash the leaves thoroughly and roughly chop them. If using frozen spinach, thaw it and squeeze out some excess water. Heat one tablespoon of olive oil in a heavy pot over medium-low heat. Toast the pine nuts for three to four minutes until golden, then remove and set aside. Add another tablespoon of olive oil. Cook the chopped onion with a pinch of salt for six to eight minutes until soft and lightly golden. Add the ground meat and cook for five to six minutes, breaking it apart, until browned. Stir in the seven spices, black pepper and one teaspoon of salt. Add the spinach gradually, stirring until each batch wilts. Pour in the stock or water. Bring to a boil, then simmer uncovered for twelve to fifteen minutes until the spinach is tender. In a separate pan, heat the remaining olive oil. Cook the crushed garlic for about one minute, then add the chopped coriander and optional chili flakes. Stir until fragrant. Stir the garlic and coriander mixture and lemon juice into the stew. Simmer for another three minutes and adjust the seasoning. Serve hot with vermicelli rice and toasted pine nuts.\nArabic recipe name: يخنة السبانخ\nSources: [{\"name\": \"Source URL\", \"url\": \"https://www.madeinliban.com/how-to-make-lebanese-spinach-stew/\", \"source_type\": \"published_recipe\", \"used_for\": \"Recipe ingredients and preparation\"}]",
         "metadata": {
             "id": "LB048",
             "name_en": "Lebanese Spinach Stew",
             "name_ar": "يخنة السبانخ",
             "cuisine": "Lebanese",
             "source": [
-                "https://www.madeinliban.com/how-to-make-lebanese-spinach-stew/"
+                {
+                    "name": "Source URL",
+                    "url": "https://www.madeinliban.com/how-to-make-lebanese-spinach-stew/",
+                    "source_type": "published_recipe",
+                    "used_for": "Recipe ingredients and preparation"
+                }
             ],
             "ingredient_ids": [
                 "ING032",
@@ -18714,7 +20046,12 @@
                     }
                 ],
                 "source": [
-                    "https://www.madeinliban.com/how-to-make-lebanese-spinach-stew/"
+                    {
+                        "name": "Source URL",
+                        "url": "https://www.madeinliban.com/how-to-make-lebanese-spinach-stew/",
+                        "source_type": "published_recipe",
+                        "used_for": "Recipe ingredients and preparation"
+                    }
                 ],
                 "verification_status": "instructions_reconstructed_source_not_original",
                 "notes": [
@@ -18723,19 +20060,67 @@
                     "Chicken stock, vegetable stock or water are alternatives.",
                     "Chili flakes are optional.",
                     "The source describes serving the stew with vermicelli rice."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING032"
+                    ],
+                    [
+                        "ING007"
+                    ],
+                    [
+                        "ING017"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING024",
+                        "ING023"
+                    ],
+                    [
+                        "ING074"
+                    ],
+                    [
+                        "ING015"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING079",
+                        "ING020"
+                    ],
+                    [
+                        "ING008"
+                    ],
+                    [
+                        "ING030"
+                    ],
+                    [
+                        "ING009"
+                    ],
+                    [
+                        "ING096"
+                    ]
                 ]
             }
         }
     },
     {
-        "page_content": "Recipe ID: LB049\nRecipe name: Lebanese Lentil Soup\nCuisine: Lebanese\nEnglish ingredients: lentils, lentil, green lentils, coral lentils, brown lentils, onion, onions, white onion, white onions, yellow onion, yellow onions, chopped onion, finely chopped onion, diced onion, sliced onion, large onion, large onions, small onion, red onion, red onions, medium onion, medium onions, caramelized onions, carrot, carrots, large carrot, potato, potatoes, small potato, cumin, ground cumin, cumin powder, black pepper, black peppercorns, ground black pepper, whole black peppercorns, salt, sea salt flakes, water, iced water, boiled water, cold water, hot water, parsley, flat-leaf parsley, flat leaf parsley, Italian parsley, fresh parsley, lemon, lemons, lemon juice, juice of lemon, juice of lemons, freshly squeezed lemon juice, pita bread, pitta bread, pita, fried pita bread pieces, fried pita bread, toasted pita bread\nArabic ingredients: عدس, بصل, بقدونس, ليمون, حامض\nFrench ingredients: lentilles, oignon, oignons, persil, citron, citrons\nCanonical ingredients: lentils, onion, carrot, potato, cumin, black pepper, salt, water, parsley, lemon, pita bread\nOriginal ingredients: lentils, medium onion, large carrot, small potato, cumin powder, black pepper, salt, water or broth, fresh parsley, lemon juice, fried or toasted pita bread, caramelized onions\nDetailed ingredients and quantities: lentils— 2.5 cups; medium onion— 1 piece; large carrot— 1 piece; small potato— 1 piece; cumin powder— 2 teaspoons; black pepper— 1 teaspoon; salt— 1 tablespoon; water or broth— 12 cups; fresh parsley— 2 tablespoons; lemon juice— 3 lemons; fried or toasted pita bread [Optional]; caramelized onions [Optional]\nAlternative ingredients: water or broth: water OR broth\nInstructions: Wash the lentils thoroughly. Place them in a large pot with the chopped onion, carrot and potato. Add the water or broth, approximately twelve cups, and bring to a boil. Reduce the heat and simmer for about one hour, until the lentils and vegetables are very soft. Turn off the heat and allow the soup to rest for approximately ten minutes. Remove and reserve some excess liquid if necessary. Blend the soup until smooth and creamy. Allow it to cool slightly first if using a regular blender. Return the soup to the pot. Add the salt, parsley and cumin, along with any reserved liquid. Bring to a boil and simmer for ten to fifteen minutes, stirring occasionally. Remove from the heat and stir in the lemon juice. Serve with optional fried or toasted pita bread and caramelized onions.\nArabic recipe name: شوربة العدس\nSources: [\"https://middlebury.coop/recipe/shorbet-adas-lebanese-lentil-soup/\"]",
+        "page_content": "Recipe ID: LB049\nRecipe name: Lebanese Lentil Soup\nCuisine: Lebanese\nEnglish ingredients: lentils, lentil, green lentils, coral lentils, brown lentils, onion, onions, white onion, white onions, yellow onion, yellow onions, chopped onion, finely chopped onion, diced onion, sliced onion, large onion, large onions, small onion, red onion, red onions, medium onion, medium onions, caramelized onions, carrot, carrots, large carrot, potato, potatoes, small potato, cumin, ground cumin, cumin powder, black pepper, black peppercorns, ground black pepper, whole black peppercorns, salt, sea salt flakes, water, iced water, boiled water, cold water, hot water, parsley, flat-leaf parsley, flat leaf parsley, Italian parsley, fresh parsley, lemon, lemons, lemon juice, juice of lemon, juice of lemons, freshly squeezed lemon juice, pita bread, pitta bread, pita, fried pita bread pieces, fried pita bread, toasted pita bread\nArabic ingredients: عدس, بصل, بقدونس, ليمون, حامض\nFrench ingredients: lentilles, oignon, oignons, persil, citron, citrons\nCanonical ingredients: lentils, onion, carrot, potato, cumin, black pepper, salt, water, parsley, lemon, pita bread\nOriginal ingredients: lentils, medium onion, large carrot, small potato, cumin powder, black pepper, salt, water or broth, fresh parsley, lemon juice, fried or toasted pita bread, caramelized onions\nDetailed ingredients and quantities: lentils— 2.5 cups; medium onion— 1 piece; large carrot— 1 piece; small potato— 1 piece; cumin powder— 2 teaspoons; black pepper— 1 teaspoon; salt— 1 tablespoon; water or broth— 12 cups; fresh parsley— 2 tablespoons; lemon juice— 3 lemons; fried or toasted pita bread [Optional]; caramelized onions [Optional]\nAlternative ingredients: water or broth: water OR broth\nInstructions: Wash the lentils thoroughly. Place them in a large pot with the chopped onion, carrot and potato. Add the water or broth, approximately twelve cups, and bring to a boil. Reduce the heat and simmer for about one hour, until the lentils and vegetables are very soft. Turn off the heat and allow the soup to rest for approximately ten minutes. Remove and reserve some excess liquid if necessary. Blend the soup until smooth and creamy. Allow it to cool slightly first if using a regular blender. Return the soup to the pot. Add the salt, parsley and cumin, along with any reserved liquid. Bring to a boil and simmer for ten to fifteen minutes, stirring occasionally. Remove from the heat and stir in the lemon juice. Serve with optional fried or toasted pita bread and caramelized onions.\nArabic recipe name: شوربة العدس\nSources: [{\"name\": \"Source URL\", \"url\": \"https://middlebury.coop/recipe/shorbet-adas-lebanese-lentil-soup/\", \"source_type\": \"published_recipe\", \"used_for\": \"Recipe ingredients and preparation\"}]",
         "metadata": {
             "id": "LB049",
             "name_en": "Lebanese Lentil Soup",
             "name_ar": "شوربة العدس",
             "cuisine": "Lebanese",
             "source": [
-                "https://middlebury.coop/recipe/shorbet-adas-lebanese-lentil-soup/"
+                {
+                    "name": "Source URL",
+                    "url": "https://middlebury.coop/recipe/shorbet-adas-lebanese-lentil-soup/",
+                    "source_type": "published_recipe",
+                    "used_for": "Recipe ingredients and preparation"
+                }
             ],
             "ingredient_ids": [
                 "ING005",
@@ -19146,7 +20531,12 @@
                     }
                 ],
                 "source": [
-                    "https://middlebury.coop/recipe/shorbet-adas-lebanese-lentil-soup/"
+                    {
+                        "name": "Source URL",
+                        "url": "https://middlebury.coop/recipe/shorbet-adas-lebanese-lentil-soup/",
+                        "source_type": "published_recipe",
+                        "used_for": "Recipe ingredients and preparation"
+                    }
                 ],
                 "verification_status": "instructions_reconstructed_source_not_original",
                 "notes": [
@@ -19154,19 +20544,62 @@
                     "Water or broth may be used.",
                     "Fried or toasted pita bread and caramelized onions are optional garnishes.",
                     "The source attributes the recipe to Mariam Ezzeddine of cookinwithmima.com."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING005"
+                    ],
+                    [
+                        "ING002"
+                    ],
+                    [
+                        "ING046"
+                    ],
+                    [
+                        "ING040"
+                    ],
+                    [
+                        "ING050"
+                    ],
+                    [
+                        "ING015"
+                    ],
+                    [
+                        "ING014"
+                    ],
+                    [
+                        "ING020"
+                    ],
+                    [
+                        "ING003"
+                    ],
+                    [
+                        "ING009"
+                    ],
+                    [
+                        "ING034"
+                    ],
+                    [
+                        "ING002"
+                    ]
                 ]
             }
         }
     },
     {
-        "page_content": "Recipe ID: LB050\nRecipe name: Lebanese Rice Pudding\nCuisine: Lebanese\nEnglish ingredients: rice, basmati rice, short-grain rice, short grain rice, medium-grain rice, water, iced water, boiled water, cold water, hot water, milk, full-cream milk, full cream milk, sugar, caster sugar, white granulated sugar, cornstarch, corn flour, rose water, orange blossom water, cinnamon, ground cinnamon, cinnamon powder, cinnamon stick, cinnamon sticks, pistachios, pistachio\nArabic ingredients: رز, أرز\nFrench ingredients: riz\nCanonical ingredients: rice, water, milk, sugar, cornstarch, rose water, orange blossom water, cinnamon, pistachios\nOriginal ingredients: medium-grain rice, water, full-cream milk, white granulated sugar, corn flour or cornstarch, rose water, orange blossom water, cinnamon or chopped pistachios\nDetailed ingredients and quantities: medium-grain rice— 0.5 cup; water— 1 cup; full-cream milk— 5 cups; white granulated sugar— 0.5 cup; corn flour or cornstarch— 1.5 tablespoons; rose water— 1.5 tablespoons; orange blossom water— 1.5 tablespoons; cinnamon or chopped pistachios [Optional]\nAlternative ingredients: cinnamon or chopped pistachios: cinnamon OR chopped pistachios\nInstructions: Combine the rice and water in a pot. Cook over low to medium heat for approximately five minutes. When the rice has started softening but is not fully cooked, add the milk, sugar and cornstarch. Stir well. Continue cooking over low to medium heat for approximately fifteen minutes, stirring until the rice is fully cooked and softened. Add the rose water and orange blossom water. Stir to combine. If necessary, add approximately half a cup of additional milk to maintain a creamy consistency. Simmer for another two to three minutes, stirring occasionally. Transfer into small serving bowls. Garnish with cinnamon or chopped pistachios. Serve warm or refrigerate and serve cold.\nArabic recipe name: رز بحليب\nSources: [\"https://wlcunsw.org.au/articles/recipe-riz-bi-haleeb-lebanese-rice-pudding/\"]",
+        "page_content": "Recipe ID: LB050\nRecipe name: Lebanese Rice Pudding\nCuisine: Lebanese\nEnglish ingredients: rice, basmati rice, short-grain rice, short grain rice, medium-grain rice, water, iced water, boiled water, cold water, hot water, milk, full-cream milk, full cream milk, sugar, caster sugar, white granulated sugar, cornstarch, corn flour, rose water, orange blossom water, cinnamon, ground cinnamon, cinnamon powder, cinnamon stick, cinnamon sticks, pistachios, pistachio\nArabic ingredients: رز, أرز\nFrench ingredients: riz\nCanonical ingredients: rice, water, milk, sugar, cornstarch, rose water, orange blossom water, cinnamon, pistachios\nOriginal ingredients: medium-grain rice, water, full-cream milk, white granulated sugar, corn flour or cornstarch, rose water, orange blossom water, cinnamon or chopped pistachios\nDetailed ingredients and quantities: medium-grain rice— 0.5 cup; water— 1 cup; full-cream milk— 5 cups; white granulated sugar— 0.5 cup; corn flour or cornstarch— 1.5 tablespoons; rose water— 1.5 tablespoons; orange blossom water— 1.5 tablespoons; cinnamon or chopped pistachios [Optional]\nAlternative ingredients: cinnamon or chopped pistachios: cinnamon OR chopped pistachios\nInstructions: Combine the rice and water in a pot. Cook over low to medium heat for approximately five minutes. When the rice has started softening but is not fully cooked, add the milk, sugar and cornstarch. Stir well. Continue cooking over low to medium heat for approximately fifteen minutes, stirring until the rice is fully cooked and softened. Add the rose water and orange blossom water. Stir to combine. If necessary, add approximately half a cup of additional milk to maintain a creamy consistency. Simmer for another two to three minutes, stirring occasionally. Transfer into small serving bowls. Garnish with cinnamon or chopped pistachios. Serve warm or refrigerate and serve cold.\nArabic recipe name: رز بحليب\nSources: [{\"name\": \"Source URL\", \"url\": \"https://wlcunsw.org.au/articles/recipe-riz-bi-haleeb-lebanese-rice-pudding/\", \"source_type\": \"published_recipe\", \"used_for\": \"Recipe ingredients and preparation\"}]",
         "metadata": {
             "id": "LB050",
             "name_en": "Lebanese Rice Pudding",
             "name_ar": "رز بحليب",
             "cuisine": "Lebanese",
             "source": [
-                "https://wlcunsw.org.au/articles/recipe-riz-bi-haleeb-lebanese-rice-pudding/"
+                {
+                    "name": "Source URL",
+                    "url": "https://wlcunsw.org.au/articles/recipe-riz-bi-haleeb-lebanese-rice-pudding/",
+                    "source_type": "published_recipe",
+                    "used_for": "Recipe ingredients and preparation"
+                }
             ],
             "ingredient_ids": [
                 "ING006",
@@ -19471,7 +20904,12 @@
                     }
                 ],
                 "source": [
-                    "https://wlcunsw.org.au/articles/recipe-riz-bi-haleeb-lebanese-rice-pudding/"
+                    {
+                        "name": "Source URL",
+                        "url": "https://wlcunsw.org.au/articles/recipe-riz-bi-haleeb-lebanese-rice-pudding/",
+                        "source_type": "published_recipe",
+                        "used_for": "Recipe ingredients and preparation"
+                    }
                 ],
                 "verification_status": "instructions_reconstructed_source_not_original",
                 "notes": [
@@ -19480,6 +20918,33 @@
                     "The source states approximately five small bowls.",
                     "The source does not provide preparation or cooking times.",
                     "The source lists 1.5 tablespoons (30 ml) of corn flour; preserve the source quantity as written."
+                ],
+                "ingredient_groups": [
+                    [
+                        "ING006"
+                    ],
+                    [
+                        "ING020"
+                    ],
+                    [
+                        "ING097"
+                    ],
+                    [
+                        "ING022"
+                    ],
+                    [
+                        "ING081"
+                    ],
+                    [
+                        "ING098"
+                    ],
+                    [
+                        "ING099"
+                    ],
+                    [
+                        "ING048",
+                        "ING100"
+                    ]
                 ]
             }
         }

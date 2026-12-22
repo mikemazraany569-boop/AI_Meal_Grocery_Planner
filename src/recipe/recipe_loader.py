@@ -14,7 +14,7 @@ class RecipeLoader:
                 project_root
                 / "data"
                 / "recipes"
-                / "lebanese_recipes_enriched_batch1.json"
+                / "lebanese_recipes.json"
             )
 
         if ingredient_path is None:

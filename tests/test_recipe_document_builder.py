@@ -8,7 +8,7 @@ def test_build_documents():
 
     documents = builder.build_documents(recipes)
 
-    assert len(documents) == 5
+    assert len(documents) == 50
 
     for document in documents:
         assert document["page_content"]
