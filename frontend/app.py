@@ -477,6 +477,39 @@ def render_authentication_gate():
     )
     st.stop()
 
+def _read_product_text_from_image(uploaded_file):
+    """Extract printed product-label text using RapidOCR."""
+    try:
+        from rapidocr import RapidOCR
+    except ImportError:
+        return "", "RapidOCR is not installed."
+
+    suffix = Path(uploaded_file.name).suffix or ".jpg"
+
+    try:
+        with tempfile.NamedTemporaryFile(
+            suffix=suffix, delete=False
+        ) as temp:
+            temp.write(uploaded_file.getvalue())
+            image_path = temp.name
+
+        try:
+            result, _ = RapidOCR()(image_path)
+        finally:
+            Path(image_path).unlink(missing_ok=True)
+
+        if not result:
+            return "", "No readable product text found."
+
+        extracted_text = " ".join(
+            str(line[1]) for line in result if len(line) > 1
+        )
+
+        return extracted_text, "Product-label text extracted successfully."
+
+    except Exception as error:
+        logger.exception("Product-label OCR failed.")
+        return "", f"Could not read product label: {error}"
 
 def _read_expiry_date_from_image(uploaded_file):
     """Best-effort OCR for expiry dates; always require user confirmation."""
@@ -2464,7 +2497,15 @@ elif page == "My Inventory":
                 for can_index, uploaded_can in enumerate(can_images, start=1):
                     with st.container(border=True):
                         st.markdown(f"**Can {can_index}**")
+                        product_text, product_ocr_note = _read_product_text_from_image(uploaded_can)
+
+                        if product_text:
+                            st.info("Text detected on product label:")
+                            st.write(product_text)
+                        else:
+                            st.warning(product_ocr_note)
                         st.image(uploaded_can, caption=uploaded_can.name, use_container_width=True)
+                        
                         detected_date, ocr_note = _read_expiry_date_from_image(uploaded_can)
                         if detected_date:
                             st.info(f"Possible expiry date read by OCR: {detected_date.isoformat()}")
