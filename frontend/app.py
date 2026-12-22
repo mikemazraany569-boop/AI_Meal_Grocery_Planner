@@ -738,6 +738,10 @@ def restore_planning_session(record):
     if not isinstance(input_metadata, dict):
         input_metadata = {}
 
+def restore_plan_and_navigate(record):
+    restore_planning_session(record)
+    st.session_state.main_navigation = "Meal Planner"
+
     saved_inventory = record.get("inventory_items") or []
     st.session_state.inventory_input_metadata = input_metadata
     st.session_state.input_method = input_metadata.get("method")
@@ -4242,14 +4246,13 @@ elif page == "My History":
                     inventory_count = len(record.get("inventory_items") or [])
                     st.caption(f"Inventory entries saved: {inventory_count}")
                 with right:
-                    if st.button(
-                        "Restore plan",
-                        key=f"restore_planning_session_{record.get('id', index)}",
-                        use_container_width=True,
-                    ):
-                        restore_planning_session(record)
-                        st.session_state.main_navigation = "Meal Planner"
-                        st.rerun()
+                    st.button(
+    "Restore plan",
+    key=f"restore_planning_session_{record.get('id', index)}",
+    use_container_width=True,
+    on_click=restore_plan_and_navigate,
+    args=(record,),
+)
 
                 with st.expander("Preview saved grocery list"):
                     st.json(record.get("grocery_list") or {})
